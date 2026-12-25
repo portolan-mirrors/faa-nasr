@@ -60,10 +60,10 @@ with tempfile.TemporaryDirectory() as tmp:
                              "20261225T1521Z from the same source (GeoParquet)",
            f"recorded archive {k}")
     t = make_catalog.archive_text("2026-12-24r20270102T0645Z", "data")["title"]
-    expect("built from the file the FAA replaced within the cycle (Last-Modified "
+    expect("built from the replacement file the FAA issued within the cycle (Last-Modified "
            "20270102T0645Z)" in t and "rebuilt" not in t, f"an r label: {t}")
     t = make_catalog.archive_text("2026-12-24r20270102T0645Zb20270103T1000Z", "data")["title"]
-    expect("FAA replaced" in t and "rebuilt 20270103T1000Z" in t, f"an r...b label: {t}")
+    expect("replacement file" in t and "rebuilt 20270103T1000Z" in t, f"an r...b label: {t}")
     expect(make_catalog.archive_text("2026-12-24", "pmtiles")["title"]
            == "Archived version: NASR cycle 2026-12-24, first build (PMTiles)", "a cycle label")
 

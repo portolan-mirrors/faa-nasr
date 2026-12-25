@@ -370,7 +370,7 @@ def archive_text(label: str, key: str) -> dict:
     cycle, replaced, rebuilt = m.groups()
     parts = [f"NASR cycle {cycle}"]
     if replaced:
-        parts.append(f"built from the file the FAA replaced within the cycle "
+        parts.append(f"built from the replacement file the FAA issued within the cycle "
                      f"(Last-Modified {replaced})")
     if rebuilt:
         parts.append(f"rebuilt {rebuilt} from the same source")
@@ -379,7 +379,8 @@ def archive_text(label: str, key: str) -> dict:
     kind = " (GeoParquet)" if key == "data" else " (PMTiles)"
     return {"title": f"Archived version: {', '.join(parts)}{kind}",
             "description": f"The file served until a sync replaced it (label `{label}`), "
-                           "by a later cycle, a file the FAA replaced, or a rebuild. Never "
+                           "by a later cycle, a replacement file from the FAA, or a rebuild. "
+                           "Never "
                            "overwritten."}
 
 

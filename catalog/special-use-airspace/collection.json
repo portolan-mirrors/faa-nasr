@@ -150,7 +150,7 @@
       "href": "./versions/2026-12-24/special-use-airspace.parquet",
       "type": "application/vnd.apache.parquet",
       "title": "Archived version: NASR cycle 2026-12-24, first build (GeoParquet)",
-      "description": "The file served until a sync replaced it (label `2026-12-24`), by a later cycle, a file the FAA replaced, or a rebuild. Never overwritten.",
+      "description": "The file served until a sync replaced it (label `2026-12-24`), by a later cycle, a replacement file from the FAA, or a rebuild. Never overwritten.",
       "roles": [
         "archive"
       ],
@@ -161,7 +161,7 @@
       "href": "./versions/2026-12-24/special-use-airspace.pmtiles",
       "type": "application/vnd.pmtiles",
       "title": "Archived version: NASR cycle 2026-12-24, first build (PMTiles)",
-      "description": "The file served until a sync replaced it (label `2026-12-24`), by a later cycle, a file the FAA replaced, or a rebuild. Never overwritten.",
+      "description": "The file served until a sync replaced it (label `2026-12-24`), by a later cycle, a replacement file from the FAA, or a rebuild. Never overwritten.",
       "roles": [
         "archive",
         "visual"
