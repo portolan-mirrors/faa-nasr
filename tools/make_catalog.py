@@ -376,7 +376,8 @@ def versions(old_assets: dict, archives: dict) -> dict:
                      + (" (GeoParquet)" if key == "data" else " (PMTiles)"),
             "description": "The file served for an earlier cycle, before a sync replaced it. "
                            "Never overwritten.",
-            "roles": ["archive"], **info}
+            # rashid PTL-AST-009 wants the visual role on every PMTiles asset.
+            "roles": ["archive"] if key == "data" else ["archive", "visual"], **info}
     return dict(sorted(out.items()))
 
 

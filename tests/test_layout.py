@@ -117,7 +117,8 @@ def check_files(assets: dict, where: str, base: Path, data: bool = False) -> Non
             continue
         local = base / href
         if data:
-            if not (roles & LIVE_DATA_ROLES):
+            # Archived files are in the bucket, not in a local build.
+            if not (roles & LIVE_DATA_ROLES) or "archive" in roles:
                 continue
             if not local.is_file():
                 fail(f"{where}: asset {key} ({href}) is missing from the local build")

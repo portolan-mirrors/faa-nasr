@@ -145,6 +145,17 @@ jobs:
           if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
           python3 tools/sync.py "${args[@]}"
 
+      # The trial build's report, for comparing a rebuild with the committed
+      # one (row hashes, distributions) when a run fails or republishes.
+      - name: Save the trial build report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trial-build-report
+          path: ${{ runner.temp }}/work/sync/build_report.json
+          if-no-files-found: ignore
+          retention-days: 14
+
       # New data is checked locally before upload; a metadata-only change has
       # no local build, so the documented queries read the published data.
       - name: Gate the regenerated catalog

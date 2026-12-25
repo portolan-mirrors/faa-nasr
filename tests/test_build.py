@@ -34,6 +34,23 @@ for cid, cols in columns.COLS.items():
     for name in columns.TILE_COLUMNS[cid]:
         expect(name in cols, f"{cid}: tile column {name} is not described")
 
+# Archived files: the data keeps role archive, the PMTiles adds visual
+# (rashid PTL-AST-009 requires it on every PMTiles asset).
+import tempfile  # noqa: E402
+
+import make_catalog  # noqa: E402
+
+with tempfile.TemporaryDirectory() as tmp:
+    d, t = Path(tmp) / "x.parquet", Path(tmp) / "x.pmtiles"
+    d.write_bytes(b"d")
+    t.write_bytes(b"t")
+    v = make_catalog.versions({}, {"data": ("2026-12-24", d), "pmtiles": ("2026-12-24", t)})
+    expect(v["version-2026-12-24"]["roles"] == ["archive"], f"archived data roles {v}")
+    expect(set(v["version-2026-12-24-pmtiles"]["roles"]) == {"archive", "visual"},
+           f"archived PMTiles roles {v}")
+    expect(v["version-2026-12-24-pmtiles"]["href"] == "./versions/2026-12-24/x.pmtiles",
+           "archive href")
+
 try:
     import saa  # noqa: E402
     from osgeo import ogr  # noqa: E402
