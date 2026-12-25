@@ -9,7 +9,7 @@
   ],
   "id": "special-use-airspace",
   "title": "Special use airspace (restricted, prohibited, warning, alert, MOA, NSA)",
-  "description": "Restricted, prohibited, warning and alert areas, military operations areas and national security areas from the FAA's Special Activity Airspace subscriber files (AIXM 5.0) in the 28-day [NASR subscription](https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/2026-12-24), cycle effective 2026-12-24. One row per airspace volume, with its vertical limits, its role in the airspace's shape (`BASE`, `UNION`, `SUBTR`), its schedule and its legal definition. GeoParquet with PMTiles. Read the [agent guide](AGENTS.md) for how volumes combine. Not for navigation. This is a copy of one 28-day cycle for analysis and mapping; it has no NOTAMs and no temporary flight restrictions. Pilots and drone operators use current FAA charts, NOTAMs and the FAA's own tools.",
+  "description": "Restricted, prohibited, warning and alert areas, military operations areas and national security areas from the FAA's Special Activity Airspace subscriber files (AIXM 5.0) in the 28-day [NASR subscription](https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/2026-12-24), cycle effective 2026-12-24. One row per airspace volume, with its vertical limits, its role in the airspace's shape (`BASE`, `UNION`, `SUBTR`), its schedule and its legal definition. GeoParquet with PMTiles. Read the [agent guide](AGENTS.md) for how volumes combine. Not for navigation: one 28-day cycle, for analysis and mapping, with no NOTAMs and no temporary flight restrictions.",
   "license": "other",
   "keywords": [
     "aviation",

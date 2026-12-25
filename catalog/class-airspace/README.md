@@ -2,14 +2,14 @@
 
 [Open in data browser](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/faa-nasr/class-airspace/collection.json) · [Source repository](https://github.com/portolan-mirrors/faa-nasr) · [Report a problem](https://github.com/portolan-mirrors/faa-nasr/issues) · [Hosting repository](https://source.coop/portolan-mirrors/faa-nasr)
 
-The lateral and vertical limits of US controlled airspace, Class B, C, D and E, from the FAA's `Class_Airspace` shapefile in the 28-day [NASR subscription](https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/2026-12-24), cycle effective 2026-12-24. One polygon per shelf or area, with floor and ceiling as the FAA codes them. GeoParquet in NAD83 as published, with PMTiles. Read the [agent guide](AGENTS.md) before you query: several of the FAA's codes are undocumented. Not for navigation. This is a copy of one 28-day cycle for analysis and mapping; it has no NOTAMs and no temporary flight restrictions. Pilots and drone operators use current FAA charts, NOTAMs and the FAA's own tools.
+The lateral and vertical limits of US controlled airspace, Class B, C, D and E, from the FAA's `Class_Airspace` shapefile in the 28-day [NASR subscription](https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/2026-12-24), cycle effective 2026-12-24. One polygon per shelf or area, with floor and ceiling as the FAA codes them. GeoParquet in NAD83 as published, with PMTiles. Read the [agent guide](AGENTS.md) before you query: several of the FAA's codes are undocumented. Not for navigation: one 28-day cycle, for analysis and mapping, with no NOTAMs and no temporary flight restrictions.
 
 ## This version
 
 NASR cycle **2026-12-24** (effective 0901 UTC that day, for 28 days), **5,625 rows**
 (`table:row_count`).
 
-1 rows have a repaired geometry (`geometry_repaired`); the agent guide says how.
+1 row has a repaired geometry (`geometry_repaired`); the agent guide says how.
 
 Rows by `local_type`, measured at build time:
 
@@ -29,7 +29,7 @@ Earlier cycles stay in the bucket as `version-<cycle>` assets in `collection.jso
 
 ## Quickstart
 
-The Class B airspace polygons, one row per shelf, with floor and ceiling (the issue's acceptance query):
+The Class B airspace polygons, one row per shelf, with floor and ceiling:
 
 ```sql
 SELECT ident, name, lower_val, lower_code, upper_val, upper_code

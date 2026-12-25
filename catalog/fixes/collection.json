@@ -9,7 +9,7 @@
   ],
   "id": "fixes",
   "title": "Airspace fixes (waypoints and reporting points)",
-  "description": "Named fixes from the FAA's `FIX_BASE.csv` in the 28-day [NASR subscription](https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/2026-12-24), cycle effective 2026-12-24: waypoints, reporting points, computer navigation fixes, military points and VFR waypoints, with the navaid radials that define them and the charts they appear on. GeoParquet with PMTiles. See the [agent guide](AGENTS.md). Not for navigation. This is a copy of one 28-day cycle for analysis and mapping; it has no NOTAMs and no temporary flight restrictions. Pilots and drone operators use current FAA charts, NOTAMs and the FAA's own tools.",
+  "description": "Named fixes from the FAA's `FIX_BASE.csv` in the 28-day [NASR subscription](https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/2026-12-24), cycle effective 2026-12-24: waypoints, reporting points, computer navigation fixes, military points and VFR waypoints, with the navaid radials that define them and the charts they appear on. GeoParquet with PMTiles. See the [agent guide](AGENTS.md). Not for navigation: one 28-day cycle, for analysis and mapping, with no NOTAMs and no temporary flight restrictions.",
   "license": "other",
   "keywords": [
     "aviation",

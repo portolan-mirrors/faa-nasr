@@ -21,12 +21,11 @@ component in the aggregation".
 <!-- claim-check: SELECT * FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/special-use-airspace/special-use-airspace.parquet') WHERE operation NOT IN ('BASE', 'UNION', 'SUBTR') -->
 
 **A `SUBTR` volume is a hole, and usually only part of the height.** Most
-subtracted volumes have other limits than their airspace's base: in cycle
-2026-12-24, 215 of 233 `SUBTR` rows differ from their `BASE` in floor or
-ceiling. Cutting the 2D shape out of the airspace at every altitude is wrong
+subtracted volumes have other limits than their airspace's base: more than
+eight in ten `SUBTR` rows differ from their `BASE` in floor or ceiling. Cutting the 2D shape out of the airspace at every altitude is wrong
 for those. Count airspaces with `count(DISTINCT airspace_id)`, not `count(*)`.
 
-<!-- claim-check: SELECT 1 WHERE (SELECT count(*) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/special-use-airspace/special-use-airspace.parquet') s JOIN read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/special-use-airspace/special-use-airspace.parquet') b ON b.airspace_id = s.airspace_id AND b.operation = 'BASE' WHERE s.operation = 'SUBTR' AND (s.lower_limit IS DISTINCT FROM b.lower_limit OR s.upper_limit IS DISTINCT FROM b.upper_limit)) <> 215 /* pinned: 2026-12-24 */ -->
+<!-- claim-check: SELECT 1 WHERE (SELECT avg(CASE WHEN s.lower_limit IS DISTINCT FROM b.lower_limit OR s.upper_limit IS DISTINCT FROM b.upper_limit THEN 1 ELSE 0 END) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/special-use-airspace/special-use-airspace.parquet') s JOIN read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/special-use-airspace/special-use-airspace.parquet') b ON b.airspace_id = s.airspace_id AND b.operation = 'BASE' WHERE s.operation = 'SUBTR') <= 0.8 -->
 
 ## Recipes
 
@@ -94,15 +93,15 @@ active right now is a NOTAM question this data cannot answer.
 - Arcs and circles (`ArcByCenterPoint`, `CircleByCenterPoint`) are turned into
   vertices by GDAL's GML reader. Checked against the source: every source vertex
   is in the result, and no edge is longer than the source's.
-- 113 volumes have `geometry_repaired` true in cycle 2026-12-24, nearly all
-  because the source left a ring open (it is closed by repeating its first
-  point).
+- Volumes with `geometry_repaired` true (about one in fourteen; the README
+  gives the count) are nearly all ones whose ring the source left open (it is
+  closed by repeating its first point).
 - Two volumes of R-4812 have no shape of their own and name another airspace's
   ([IRD] AirspaceVolumeDependency `HORZ_PROJECTION`); `horizontal_projection_from`
   says which, and the row takes that shape. R-4812's file also carries copies of
   R4810 and R4804A; each airspace is kept once, from its own file.
 
-<!-- claim-check: SELECT 1 WHERE (SELECT count(*) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/special-use-airspace/special-use-airspace.parquet') WHERE geometry_repaired) <> 113 /* pinned: 2026-12-24 */ -->
+<!-- claim-check: SELECT 1 WHERE (SELECT avg(CASE WHEN geometry_repaired THEN 1 ELSE 0 END) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/special-use-airspace/special-use-airspace.parquet')) NOT BETWEEN 0.04 AND 0.1 -->
 <!-- claim-check: SELECT * FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/special-use-airspace/special-use-airspace.parquet') WHERE horizontal_projection_from IS NOT NULL AND designator <> 'R4812' -->
 
 ## What is not here

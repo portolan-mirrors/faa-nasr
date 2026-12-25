@@ -2,7 +2,7 @@
 
 [Open in data browser](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/faa-nasr/catalog.json) · [Source repository](https://github.com/portolan-mirrors/faa-nasr) · [Report a problem](https://github.com/portolan-mirrors/faa-nasr/issues) · [Hosting repository](https://source.coop/portolan-mirrors/faa-nasr)
 
-Mirror of the US Federal Aviation Administration's 28-day [NASR subscription](https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/): Class B, C, D and E airspace, special use airspace, navaids and fixes, as GeoParquet with PMTiles, one cycle at a time (now the cycle effective 2026-12-24). Earlier cycles are kept as archived versions. A work of the US government, in the public domain in the United States. Not for navigation. This is a copy of one 28-day cycle for analysis and mapping; it has no NOTAMs and no temporary flight restrictions. Pilots and drone operators use current FAA charts, NOTAMs and the FAA's own tools. Start with the [agent guide](AGENTS.md).
+Mirror of the US Federal Aviation Administration's 28-day [NASR subscription](https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/): Class B, C, D and E airspace, special use airspace, navaids and fixes, as GeoParquet with PMTiles, one cycle at a time (now the cycle effective 2026-12-24). Earlier cycles are kept as archived versions. A work of the US government, in the public domain in the United States. Not for navigation: one 28-day cycle, for analysis and mapping, with no NOTAMs and no temporary flight restrictions. Start with the [agent guide](AGENTS.md).
 
 ## Collections
 

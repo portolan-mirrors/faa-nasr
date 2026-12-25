@@ -48,10 +48,8 @@ WEBMAP_EXT = "https://stac-extensions.github.io/web-map-links/v1.3.0/schema.json
 ROOT_TITLE = "FAA NASR airspace, navaids and fixes"
 BASEMAP_CREDIT = ("Esri World Light Gray Base basemap: Esri, HERE, Garmin, (c) OpenStreetMap "
                   "contributors, and the GIS user community")
-NOT_FOR_NAVIGATION = ("Not for navigation. This is a copy of one 28-day cycle for analysis "
-                      "and mapping; it has no NOTAMs and no temporary flight restrictions. "
-                      "Pilots and drone operators use current FAA charts, NOTAMs and the "
-                      "FAA's own tools.")
+NOT_FOR_NAVIGATION = ("Not for navigation: one 28-day cycle, for analysis and mapping, with "
+                      "no NOTAMs and no temporary flight restrictions.")
 COMMON_KEYWORDS = ["aviation", "airspace", "FAA", "NASR", "AIRAC", "aeronautical data",
                    "United States"]
 
@@ -105,7 +103,7 @@ TEXT = {
             "subscription]({page}), cycle effective {cycle}: VORs, VORTACs, TACANs, DMEs, "
             "NDBs, VOR test facilities and fan markers, with frequency, channel, status, "
             "service volume and owner. Remarks and receiver checkpoints are nested on each "
-            "navaid. Decommissioned navaids are not in the source. GeoParquet with PMTiles. "
+            "navaid. GeoParquet with PMTiles. "
             "See the [agent guide](AGENTS.md). {nfn}"),
         "keywords": ["navaids", "VOR", "VORTAC", "TACAN", "DME", "NDB"],
         "default": "facility-type",
@@ -521,8 +519,7 @@ def dist_table(rep: dict, cid: str, key: str, label: str) -> str:
 
 
 QUICK = {
-    "class-airspace": ("The Class B airspace polygons, one row per shelf, with floor and ceiling "
-                       "(the issue's acceptance query):",
+    "class-airspace": ("The Class B airspace polygons, one row per shelf, with floor and ceiling:",
                        """SELECT ident, name, lower_val, lower_code, upper_val, upper_code
 FROM read_parquet('{data}')
 WHERE class = 'B'
@@ -568,7 +565,8 @@ def collection_readme(cid: str, coll: dict, rep: dict, up: dict) -> str:
                         for k, label in DISTS[cid])
     repaired = ""
     if "geometry_repaired" in r:
-        repaired = (f"\n\n{r['geometry_repaired']:,} rows have a repaired geometry "
+        n = r["geometry_repaired"]
+        repaired = (f"\n\n{n:,} {'row has' if n == 1 else 'rows have'} a repaired geometry "
                     "(`geometry_repaired`); the agent guide says how.")
     src = r["source"]
     versions_list = sorted(k.removeprefix("version-") for k in coll["assets"]

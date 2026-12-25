@@ -112,11 +112,17 @@ else:
     sync.assign_data_labels(s0, s1, ["fixes"], "2026-12-30T12:00:00Z")
     expect(s1["fixes"]["data_label"] == "2026-12-24b20261230T1200Z",
            f"a forced same-cycle change gets a new data label, got {s1['fixes']}")
+    s1b = {"fixes": {"label": "2026-12-24"}}
+    sync.assign_data_labels(s1, s1b, ["fixes"], "2027-01-02T08:00:00Z")
     s2 = {"fixes": {"label": "2027-01-21"}}
-    sync.assign_data_labels(s1, s2, ["fixes"], "2027-01-21T10:30:00Z")
-    archived = [sync.data_label(s0["fixes"]), sync.data_label(s1["fixes"])]
-    expect(len(set(archived)) == 2 and s2["fixes"]["data_label"] == "2027-01-21",
-           f"archive labels must differ: {archived}, new {s2['fixes']}")
+    sync.assign_data_labels(s1b, s2, ["fixes"], "2027-01-21T10:30:00Z")
+    archived = [sync.data_label(s["fixes"]) for s in (s0, s1, s1b)]
+    expect(len(set(archived)) == 3 and s2["fixes"]["data_label"] == "2027-01-21",
+           f"archive labels must all differ: {archived}, new {s2['fixes']}")
+    # A file the FAA replaced within the cycle has a new source label: plain.
+    s3 = {"fixes": {"label": "2027-01-21r20270125T0600Z"}}
+    sync.assign_data_labels(s2, s3, ["fixes"], "2027-01-25T10:30:00Z")
+    expect(s3["fixes"]["data_label"] == "2027-01-21r20270125T0600Z", f"replaced file {s3}")
     old = {"sources": {c: {"url": u, "size": 1, "last_modified": "a"} for c, u in links.items()}}
     new = {"sources": {c: dict(s) for c, s in old["sources"].items()}}
     expect(sync.compare(old, new) == [], "same files, no change")

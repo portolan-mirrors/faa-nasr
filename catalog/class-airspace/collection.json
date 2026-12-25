@@ -9,7 +9,7 @@
   ],
   "id": "class-airspace",
   "title": "Class B, C, D and E airspace",
-  "description": "The lateral and vertical limits of US controlled airspace, Class B, C, D and E, from the FAA's `Class_Airspace` shapefile in the 28-day [NASR subscription](https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/2026-12-24), cycle effective 2026-12-24. One polygon per shelf or area, with floor and ceiling as the FAA codes them. GeoParquet in NAD83 as published, with PMTiles. Read the [agent guide](AGENTS.md) before you query: several of the FAA's codes are undocumented. Not for navigation. This is a copy of one 28-day cycle for analysis and mapping; it has no NOTAMs and no temporary flight restrictions. Pilots and drone operators use current FAA charts, NOTAMs and the FAA's own tools.",
+  "description": "The lateral and vertical limits of US controlled airspace, Class B, C, D and E, from the FAA's `Class_Airspace` shapefile in the 28-day [NASR subscription](https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/2026-12-24), cycle effective 2026-12-24. One polygon per shelf or area, with floor and ceiling as the FAA codes them. GeoParquet in NAD83 as published, with PMTiles. Read the [agent guide](AGENTS.md) before you query: several of the FAA's codes are undocumented. Not for navigation: one 28-day cycle, for analysis and mapping, with no NOTAMs and no temporary flight restrictions.",
   "license": "other",
   "keywords": [
     "aviation",

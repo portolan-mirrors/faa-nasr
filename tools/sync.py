@@ -124,12 +124,14 @@ def data_label(source: dict) -> str:
 def assign_data_labels(old_sources: dict, new_sources: dict, changed: list[str],
                        synced: str) -> None:
     """Files that replace published ones get a data label of their own: the
-    source label, or, when that is the label the outgoing files already
-    carry (rebuilt from an unmoved source), the source label and the time."""
+    source label when the source is new (a new cycle, or a file the FAA
+    replaced), or, when the source is the one already served (rebuilt from an
+    unmoved source, --force), the source label and the time. A source label
+    is used plain at most once, so no data label repeats."""
     for cid in changed:
         src = new_sources[cid]
         src["data_label"] = src["label"]
-        if src["data_label"] == data_label(old_sources[cid]):
+        if src["label"] == old_sources[cid]["label"]:
             stamp = synced[:16].replace("-", "").replace(":", "")
             src["data_label"] = f"{src['label']}b{stamp}Z"
 

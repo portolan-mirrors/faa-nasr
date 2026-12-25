@@ -2,7 +2,7 @@
 
 [Open in data browser](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/faa-nasr/navaids/collection.json) · [Source repository](https://github.com/portolan-mirrors/faa-nasr) · [Report a problem](https://github.com/portolan-mirrors/faa-nasr/issues) · [Hosting repository](https://source.coop/portolan-mirrors/faa-nasr)
 
-Radio navigation aids from the FAA's `NAV_BASE.csv` in the 28-day [NASR subscription](https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/2026-12-24), cycle effective 2026-12-24: VORs, VORTACs, TACANs, DMEs, NDBs, VOR test facilities and fan markers, with frequency, channel, status, service volume and owner. Remarks and receiver checkpoints are nested on each navaid. Decommissioned navaids are not in the source. GeoParquet with PMTiles. See the [agent guide](AGENTS.md). Not for navigation. This is a copy of one 28-day cycle for analysis and mapping; it has no NOTAMs and no temporary flight restrictions. Pilots and drone operators use current FAA charts, NOTAMs and the FAA's own tools.
+Radio navigation aids from the FAA's `NAV_BASE.csv` in the 28-day [NASR subscription](https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/2026-12-24), cycle effective 2026-12-24: VORs, VORTACs, TACANs, DMEs, NDBs, VOR test facilities and fan markers, with frequency, channel, status, service volume and owner. Remarks and receiver checkpoints are nested on each navaid. GeoParquet with PMTiles. See the [agent guide](AGENTS.md). Not for navigation: one 28-day cycle, for analysis and mapping, with no NOTAMs and no temporary flight restrictions.
 
 ## This version
 

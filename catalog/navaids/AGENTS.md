@@ -56,5 +56,5 @@ WHERE nav_id = 'SAV' AND nav_type = 'VORTAC';
 
 <!-- claim-check: SELECT * FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/navaids/navaids.parquet') WHERE nav_type = 'NDB' AND (freq < 190 OR freq > 535) -->
 <!-- claim-check: SELECT * FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/navaids/navaids.parquet') WHERE nav_type IN ('VOR', 'VORTAC', 'VOR/DME', 'DME', 'VOT') AND (freq < 108 OR freq > 118) -->
-<!-- claim-check: SELECT 1 WHERE (SELECT nav_status FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/navaids/navaids.parquet') GROUP BY 1 ORDER BY count(*) DESC LIMIT 1) <> 'OPERATIONAL RESTRICTED' /* pinned: 2026-12-24 */ -->
+<!-- claim-check: SELECT 1 WHERE (SELECT nav_status FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/navaids/navaids.parquet') GROUP BY 1 ORDER BY count(*) DESC LIMIT 1) <> 'OPERATIONAL RESTRICTED' -->
 <!-- claim-check: SELECT 1 WHERE (SELECT count(*) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/navaids/navaids.parquet') WHERE country_code <> 'US') = 0 -->

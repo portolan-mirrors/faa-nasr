@@ -49,7 +49,8 @@ WHERE class IN ('B', 'C', 'D')
   returns null.
 - **`upper_val` -9998 is not a ceiling.** It comes only with `upper_desc`
   `AA` or `ANI`, with no unit and no datum. Almost every Class E row has it
-  (4,295 of 4,338 in cycle 2026-12-24); Class B, C and D rows never do. Filter it out before any `max(upper_val)`.
+  (more than nine in ten); Class B, C and D rows never do. Filter it out before
+  any `max(upper_val)`.
 - `upper_desc` (`TI`, `TNI`, `AA`, `ANI`) and `lower_desc` (null or `ANI`)
   are undocumented. Measured: `TI` and `TNI` always come with a number in feet;
   `AA` and `ANI` always with -9998, except one `AA` row with a unit.
@@ -66,13 +67,13 @@ WHERE class IN ('B', 'C', 'D')
 rule (2020-04258) names "Class E2, E4 and E5 airspace designations ... published
 in paragraph 6002, 6004 and 6005" of FAA Order JO 7400.11: surface areas,
 extensions to a surface area, and airspace "extending upward from 700 feet or
-more above the surface". The subscription does not define E3, E6 or E7. Measured
-in cycle 2026-12-24: most E5 floors are `700` or `1200` `SFC`, and some are in
-feet MSL; 501 of 511 E2 rows start at the surface (`0` `SFC`), and the other ten
-do not. Read the floor of each row; do not infer it from the subtype.
+more above the surface". The subscription does not define E3, E6 or E7. Measured:
+most E5 floors are `700` or `1200` `SFC`, and some are in feet MSL; most E2
+rows start at the surface (`0` `SFC`), and a few do not. Read the floor of each row; do not infer it from the subtype.
 
-<!-- claim-check: SELECT 1 WHERE (SELECT count(*) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/class-airspace/class-airspace.parquet') WHERE local_type = 'CLASS_E2' AND NOT (lower_val = '0' AND lower_code = 'SFC')) <> 10 /* pinned: 2026-12-24 */ -->
-<!-- claim-check: SELECT 1 WHERE (SELECT count(*) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/class-airspace/class-airspace.parquet') WHERE class = 'E' AND upper_val = '-9998') <> 4295 /* pinned: 2026-12-24 */ -->
+<!-- claim-check: SELECT 1 WHERE (SELECT avg(CASE WHEN lower_val = '0' AND lower_code = 'SFC' THEN 1 ELSE 0 END) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/class-airspace/class-airspace.parquet') WHERE local_type = 'CLASS_E2') NOT BETWEEN 0.5 AND 0.999 -->
+<!-- claim-check: SELECT 1 WHERE (SELECT avg(CASE WHEN lower_val IN ('700', '1200') AND lower_code = 'SFC' THEN 1 ELSE 0 END) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/class-airspace/class-airspace.parquet') WHERE local_type = 'CLASS_E5') <= 0.5 OR (SELECT count(*) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/class-airspace/class-airspace.parquet') WHERE local_type = 'CLASS_E5' AND lower_code = 'MSL') = 0 -->
+<!-- claim-check: SELECT 1 WHERE (SELECT avg(CASE WHEN upper_val = '-9998' THEN 1 ELSE 0 END) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/class-airspace/class-airspace.parquet') WHERE class = 'E') <= 0.9 -->
 
 ## Other traps
 
@@ -84,14 +85,13 @@ do not. Read the floor of each row; do not infer it from the subtype.
 - The extent reaches Pago Pago, American Samoa (14.6 S), and Midway. EPSG:4269's area of use
   does not, so `gpio check all` reports "coordinates outside valid range for
   CRS" on this file. The coordinates are as the FAA published them.
-- One source polygon is invalid; it is repaired with `ST_MakeValid` and has
-  `geometry_repaired` true.
+- Invalid source polygons are repaired with `ST_MakeValid` and have
+  `geometry_repaired` true (the README gives the count).
 - The FAA's own web layer of this data ([ADDS Class Airspace](https://adds-faa.opendata.arcgis.com/datasets/faa::class-airspace))
-  reported 6,051 features on 2026-12-25, against 5,625 rows here from the NASR
-  shapefile of cycle 2026-12-24. This mirror does not explain the difference;
-  it converts the NASR file only.
+  reported 6,051 features when this guide was written (2026-12-25), more than the
+  NASR shapefile of the same cycle holds. This mirror does not explain the
+  difference; it converts the NASR file only.
 
 <!-- claim-check: SELECT * FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/class-airspace/class-airspace.parquet') WHERE mil_code NOT IN ('CIV', 'CIVIL') -->
-<!-- claim-check: SELECT 1 WHERE (SELECT count(*) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/class-airspace/class-airspace.parquet') WHERE geometry_repaired) <> 1 /* pinned: 2026-12-24 */ -->
-<!-- claim-check: SELECT 1 WHERE (SELECT count(*) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/class-airspace/class-airspace.parquet')) <> 5625 /* pinned: 2026-12-24 */ -->
+<!-- claim-check: SELECT 1 WHERE (SELECT count(*) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/class-airspace/class-airspace.parquet')) >= 6051 -->
 <!-- claim-check: SELECT 1 WHERE (SELECT min(ST_YMin(geometry)) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/class-airspace/class-airspace.parquet')) > -14 -->
