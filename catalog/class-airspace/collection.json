@@ -79,8 +79,8 @@
       "roles": [
         "data"
       ],
-      "file:size": 152585083,
-      "file:checksum": "122042a70f3c9193ef3089bdbf41bd1fb786dd191fc2e3b1ddf94b5491cb83f52129",
+      "file:size": 158241301,
+      "file:checksum": "1220a42f4992113cdffc19125c53f38381c6e1d281093ad4d40b5071b474e18388c9",
       "table:primary_geometry": "geometry",
       "table:row_count": 5625
     },
@@ -92,8 +92,8 @@
       "roles": [
         "visual"
       ],
-      "file:size": 61773795,
-      "file:checksum": "122052e3fae02949edfdfe501a0f1191e62653ae529ec9cb2cc8404136342b57983b",
+      "file:size": 61801436,
+      "file:checksum": "1220cc9c170ca76e61b216df72fc735003c92ffbd3704ba23a467b55d1e5a4723057",
       "pmtiles:layers": [
         "class-airspace"
       ]
@@ -129,8 +129,8 @@
       "roles": [
         "thumbnail"
       ],
-      "file:size": 508831,
-      "file:checksum": "12201696a7144c6bd7e2bd35ccbe8e3ac2c56dde3264073b8cdd4f8f5d4c18bcf741"
+      "file:size": 508852,
+      "file:checksum": "12204145d34f86d382eb1c76f490896c135e277cc12f1008be1aa32805619e3565e3"
     },
     "source": {
       "href": "./sources/2026-12-24/class_airspace_shape_files.zip",

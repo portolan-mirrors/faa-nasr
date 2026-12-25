@@ -82,8 +82,8 @@
       "roles": [
         "data"
       ],
-      "file:size": 708485,
-      "file:checksum": "1220ee8b8f9d9f090c279c31893ffc75c57920072e459937f0ac886b1f6f74aca4b7",
+      "file:size": 805788,
+      "file:checksum": "1220586cd66cdd580e7a716e52669d81c804bcf7d09bf6e485674bbc4631238cd5d5",
       "table:primary_geometry": "geometry",
       "table:row_count": 1535
     },
@@ -95,8 +95,8 @@
       "roles": [
         "visual"
       ],
-      "file:size": 15487801,
-      "file:checksum": "1220bc786e0bf8ea01cb6339f463487d5e2e03a0aa55b3428984d879603b7b728022",
+      "file:size": 15502610,
+      "file:checksum": "122048479a8313b9cc037bc7517884696b56f751bbece2254dd7730957fddc6a5ae5",
       "pmtiles:layers": [
         "special-use-airspace"
       ]
@@ -132,8 +132,8 @@
       "roles": [
         "thumbnail"
       ],
-      "file:size": 269746,
-      "file:checksum": "1220bfd782a3911923fa99e57a5ed47c47743acb29af96bd72102ac991fb196a1472"
+      "file:size": 269761,
+      "file:checksum": "1220fb909df96c03850e676279f8d027cbd22c0dee10dff30b38e7e2549e37f6b903"
     },
     "source": {
       "href": "./sources/2026-12-24/aixm5.0.zip",
@@ -303,7 +303,7 @@
     {
       "name": "upper_limit_reference",
       "type": "string",
-      "description": "Source `upperLimitReference`: \"The reference surface used for the value of the upper limit. For example, Mean Sea Level, Ground, standard pressure, etc.\" [SAA IRD]: `MSL`, `SFC`, `STD`, `OTHER`."
+      "description": "Source `upperLimitReference`: \"The reference surface used for the value of the upper limit. For example, Mean Sea Level, Ground, standard pressure, etc.\" [SAA IRD]: `MSL`, `SFC`, `STD`, `OTHER`; null on some rows."
     },
     {
       "name": "upper_limit_note",
@@ -328,7 +328,7 @@
     {
       "name": "lower_limit_reference",
       "type": "string",
-      "description": "Source `lowerLimitReference`, as for the upper limit: `MSL`, `SFC`, `STD`."
+      "description": "Source `lowerLimitReference`, as for the upper limit: `MSL`, `SFC`, `STD`, `OTHER`; null on some rows (the source gives none)."
     },
     {
       "name": "lower_limit_note",
@@ -374,6 +374,11 @@
       "name": "maximum_limit_reference",
       "type": "string",
       "description": "Source `maximumLimitReference`."
+    },
+    {
+      "name": "maximum_limit_note",
+      "type": "string",
+      "description": "The `INCLUSIVE` or `EXCLUSIVE` annotation on `maximumLimit`."
     },
     {
       "name": "horizontal_projection_from",

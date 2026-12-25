@@ -22,7 +22,8 @@
    styles.
 6. Every asset has file:size and file:checksum (PTL-AST-003); for files in git
    both must match the file. With LAYOUT_DATA_DIR=<publish dir> the data
-   files are checked too.
+   files are checked too: of every collection, or of those listed in
+   LAYOUT_LOCAL_COLLECTIONS (a partial sync rebuild).
 
     python3 tests/test_layout.py
 """
@@ -56,6 +57,10 @@ def load(p: Path) -> dict:
 report = load(ROOT / "tools" / "build_report.json")
 up = load(ROOT / "tools" / "upstream.json")
 DATA_DIR = Path(os.environ["LAYOUT_DATA_DIR"]).resolve() if os.environ.get("LAYOUT_DATA_DIR") else None
+# A sync that rebuilt only some collections has only those in LAYOUT_DATA_DIR;
+# LAYOUT_LOCAL_COLLECTIONS (comma-separated ids) names them. Unset: all four.
+_local = os.environ.get("LAYOUT_LOCAL_COLLECTIONS")
+LOCAL_IDS = {c for c in _local.split(",") if c} if _local is not None else set(nasr.COLLECTION_IDS)
 root = load(CAT / "catalog.json")
 children = sorted((CAT / link["href"]).resolve() for link in root["links"] if link["rel"] == "child")
 expected = sorted((CAT / c / "collection.json").resolve() for c in nasr.COLLECTION_IDS)
@@ -143,7 +148,7 @@ for cid in nasr.COLLECTION_IDS:
         fail(f"{cid}: nasr:cycle {coll.get('nasr:cycle')} is not {up['cycle']}")
     assets = coll["assets"]
     check_files(assets, cid, path.parent)
-    if DATA_DIR:
+    if DATA_DIR and cid in LOCAL_IDS:
         check_files(assets, f"{cid} (data)", DATA_DIR / cid, data=True)
 
     rep = report[cid]

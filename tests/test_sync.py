@@ -105,6 +105,18 @@ else:
            == "2027-01-21", "a new cycle is labelled with its date")
     expect(sync.label_for("2026-12-24", {"url": links["fixes"], "label": "2026-12-24"}, src)
            == "2026-12-24r20270102T0645Z", "a file replaced within the cycle gets its own label")
+    # A forced rebuild that changes rows within a cycle, then the next cycle:
+    # each outgoing set of files is archived under a label of its own.
+    s0 = {"fixes": {"label": "2026-12-24"}}
+    s1 = {"fixes": {"label": "2026-12-24"}}
+    sync.assign_data_labels(s0, s1, ["fixes"], "2026-12-30T12:00:00Z")
+    expect(s1["fixes"]["data_label"] == "2026-12-24b20261230T1200Z",
+           f"a forced same-cycle change gets a new data label, got {s1['fixes']}")
+    s2 = {"fixes": {"label": "2027-01-21"}}
+    sync.assign_data_labels(s1, s2, ["fixes"], "2027-01-21T10:30:00Z")
+    archived = [sync.data_label(s0["fixes"]), sync.data_label(s1["fixes"])]
+    expect(len(set(archived)) == 2 and s2["fixes"]["data_label"] == "2027-01-21",
+           f"archive labels must differ: {archived}, new {s2['fixes']}")
     old = {"sources": {c: {"url": u, "size": 1, "last_modified": "a"} for c, u in links.items()}}
     new = {"sources": {c: dict(s) for c, s in old["sources"].items()}}
     expect(sync.compare(old, new) == [], "same files, no change")

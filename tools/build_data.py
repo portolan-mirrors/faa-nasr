@@ -70,14 +70,16 @@ UPSTREAM = ROOT / "tools" / "upstream.json"
 INCOMPLETE = ".promotion-incomplete"
 LOCK = ".build.lock"
 
-# Tile settings. Nothing is dropped for feature-count or tile-size limits: a map
-# of airspace with pieces missing would misinform. Zoom 12 resolves about 10 m
+# Tile settings. Nothing is dropped for feature-count or tile-size limits, and
+# small polygons are not merged into placeholder squares at low zooms
+# (tippecanoe's default): a map of airspace with pieces missing would misinform. Zoom 12 resolves about 10 m
 # (detail 12); clients overzoom beyond it.
 TIPPECANOE = {
     "class-airspace": ["-Z0", "-z12", "--no-feature-limit", "--no-tile-size-limit",
-                       "--detect-shared-borders", "--simplification=4"],
+                       "--no-tiny-polygon-reduction", "--detect-shared-borders",
+                       "--simplification=4"],
     "special-use-airspace": ["-Z0", "-z12", "--no-feature-limit", "--no-tile-size-limit",
-                             "--simplification=4"],
+                             "--no-tiny-polygon-reduction", "--simplification=4"],
     "navaids": ["-Z0", "-z12", "-r1", "--no-feature-limit", "--no-tile-size-limit"],
     "fixes": ["-Z0", "-z12", "-r1", "--no-feature-limit", "--no-tile-size-limit"],
 }
@@ -203,7 +205,29 @@ def write_geoparquet(con, table: str, dest: Path, order: str, crs: dict | None,
           ORDER BY ST_Hilbert(geometry, ST_Extent(ST_MakeEnvelope(-180, -90, 180, 90))), {order}
         ) TO {lit(dest)} (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE {row_group},
                           GEOPARQUET_VERSION 'NONE', KV_METADATA {{geo: {lit(json.dumps(geo))}}})""")
+    if row_group < DUCKDB_MIN_ROW_GROUP:
+        regroup(dest, row_group)
     return [round(float(v), 6) for v in ext]
+
+
+# DuckDB writes row groups in whole multiples of 2,048 rows, whatever
+# ROW_GROUP_SIZE asks for: the 152 MB class airspace file came out as three
+# 50 MB row groups, too coarse for a remote spatial filter (rashid
+# PTL-DAT-006 wants at least eight).
+DUCKDB_MIN_ROW_GROUP = 2048
+
+
+def regroup(path: Path, rows: int) -> None:
+    """Rewrite `path` with `rows` rows per row group, in the same order, with
+    the schema metadata (the `geo` key) and column statistics kept."""
+    import pyarrow.parquet as papq
+    table = papq.read_table(path)
+    tmp = path.with_suffix(".regroup.parquet")
+    papq.write_table(table, tmp, row_group_size=rows, compression="zstd",
+                     write_statistics=True)
+    check(papq.ParquetFile(tmp).schema_arrow.metadata.get(b"geo")
+          == table.schema.metadata.get(b"geo"), f"{path.name}: geo metadata lost in regroup")
+    tmp.replace(path)
 
 
 def set_center(path: Path) -> None:

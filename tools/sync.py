@@ -23,10 +23,11 @@ rebuild
     1. tools/build_data.py (in process, under its lock) into <work>/sync, from
        fresh downloads. Its guards stop the run on a new column, a new code
        the styles have no colour for, or a broken key.
-    2. Compare each collection's content hash (rows, with eff_date left out)
-       with tools/build_report.json. A collection whose rows are unchanged
+    2. A new cycle republishes and archives all four collections: every row
+       carries eff_date. Within a cycle (the FAA replaced a file, or --force),
+       compare each collection's content hash (rows, with eff_date left out)
+       with tools/build_report.json: a collection whose rows are unchanged
        keeps its files in the bucket; only its record of the check changes.
-       (A new cycle usually changes all four; a quiet one may change none.)
     3. For each changed collection, download the published GeoParquet and
        PMTiles, check each against its file:checksum in collection.json, and
        stage it under <collection>/versions/<previous label>/. Stage the new
@@ -40,9 +41,15 @@ rebuild
        workflow uploads the create-only stage, then the data (--force), then
        the metadata.
 
-    A label is the cycle date (2027-01-21), or, when the FAA replaces a file
-    within a cycle, the cycle and the new Last-Modified (2027-01-21r20270102T0645Z),
-    so no upload ever overwrites an archived file.
+    Two labels per collection, both in tools/upstream.json. `label` names the
+    source zip's folder, sources/<label>/: the cycle date (2027-01-21), or,
+    when the FAA replaces a file within a cycle, the cycle and the new
+    Last-Modified (2027-01-21r20270102T0645Z). `data_label` names the served
+    files, and is the key they are archived under, versions/<data_label>/,
+    when they are replaced: the source label, or for files rebuilt from an
+    unmoved source (--force after a converter change) the source label and
+    the rebuild time (2026-12-24b20261230T1200Z). No upload ever overwrites an
+    archived file.
 
     On a failure the generated catalog files, tools/build_report.json and
     tools/upstream.json are restored, so a retry sees the same change.
@@ -107,6 +114,24 @@ def label_for(cycle: str, old_source: dict | None, new_source: dict) -> str:
         return cycle
     lm = email.utils.parsedate_to_datetime(new_source["last_modified"])
     return f"{cycle}r{lm.astimezone(dt.timezone.utc).strftime('%Y%m%dT%H%MZ')}"
+
+
+def data_label(source: dict) -> str:
+    """The label of the files built from `source` (see the docstring)."""
+    return source.get("data_label") or source["label"]
+
+
+def assign_data_labels(old_sources: dict, new_sources: dict, changed: list[str],
+                       synced: str) -> None:
+    """Files that replace published ones get a data label of their own: the
+    source label, or, when that is the label the outgoing files already
+    carry (rebuilt from an unmoved source), the source label and the time."""
+    for cid in changed:
+        src = new_sources[cid]
+        src["data_label"] = src["label"]
+        if src["data_label"] == data_label(old_sources[cid]):
+            stamp = synced[:16].replace("-", "").replace(":", "")
+            src["data_label"] = f"{src['label']}b{stamp}Z"
 
 
 def compare(old: dict, new: dict) -> list[str]:
@@ -276,7 +301,9 @@ def rebuild(work: Path, old: dict, candidate: dict) -> int:
     for cid in keep:
         report[cid] = old_report[cid]
         candidate["sources"][cid]["label"] = old["sources"][cid]["label"]
+        candidate["sources"][cid]["data_label"] = data_label(old["sources"][cid])
         shutil.rmtree(build / "publish" / cid)
+    assign_data_labels(old["sources"], candidate["sources"], changed, candidate["synced"])
     if not changed:
         REPORT.write_text(json.dumps(old_report, indent=1, sort_keys=True) + "\n")
         UPSTREAM.write_text(json.dumps(candidate, indent=1) + "\n")
@@ -292,7 +319,7 @@ def rebuild(work: Path, old: dict, candidate: dict) -> int:
             shutil.rmtree(d)
     archive_args = []
     for cid in changed:
-        archive_args += archive_current(cid, old["sources"][cid]["label"], stage)
+        archive_args += archive_current(cid, data_label(old["sources"][cid]), stage)
         label = candidate["sources"][cid]["label"]
         for f in sorted((build / "publish" / cid / "sources" / label).glob("*")):
             dest = stage / cid / "sources" / label / f.name

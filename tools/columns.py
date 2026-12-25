@@ -115,7 +115,7 @@ COLS["special-use-airspace"] = {
     "upper_limit_reference": "Source `upperLimitReference`: \"The reference surface used for "
                              "the value of the upper limit. For example, Mean Sea Level, "
                              "Ground, standard pressure, etc.\" [SAA IRD]: `MSL`, `SFC`, `STD`, "
-                             "`OTHER`.",
+                             "`OTHER`; null on some rows.",
     "upper_limit_note": "The `INCLUSIVE` or `EXCLUSIVE` annotation on `upperLimit` [SAA IRD]: "
                         "whether the ceiling itself belongs to the airspace.",
     "upper_ft": MIRROR + "`upper_limit` as a number of feet: `FT` as is, `FL` times 100. Null "
@@ -124,7 +124,8 @@ COLS["special-use-airspace"] = {
                                 "floor."),
     "lower_limit_uom": "The `uom` of `lowerLimit`: `FT` or `FL`.",
     "lower_limit_reference": "Source `lowerLimitReference`, as for the upper limit: `MSL`, "
-                             "`SFC`, `STD`.",
+                             "`SFC`, `STD`, `OTHER`; null on some rows (the source gives "
+                             "none).",
     "lower_limit_note": "The `INCLUSIVE` or `EXCLUSIVE` annotation on `lowerLimit` [SAA IRD].",
     "lower_ft": MIRROR + "`lower_limit` as a number of feet, as `upper_ft`. Null for `GND` "
                 "(the surface).",
@@ -139,6 +140,7 @@ COLS["special-use-airspace"] = {
                      "situated below the maximum limit\" [SAA IRD]. Usually null.",
     "maximum_limit_uom": "The `uom` of `maximumLimit`.",
     "maximum_limit_reference": "Source `maximumLimitReference`.",
+    "maximum_limit_note": "The `INCLUSIVE` or `EXCLUSIVE` annotation on `maximumLimit`.",
     "horizontal_projection_from": MIRROR + "Set where the volume has no shape of its own and "
                                   "names another airspace in the same file "
                                   "(AirspaceVolumeDependency `HORZ_PROJECTION`): the designator "

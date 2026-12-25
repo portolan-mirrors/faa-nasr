@@ -81,12 +81,12 @@ More recipes, and the traps in the FAA's coding, are in the [agent guide](AGENTS
 | `operation_sequence` | int32 | Source `operationSequence`: "A number indicating the order of the component in the aggregation" [SAA IRD]. |
 | `upper_limit` | string | Source `upperLimit` of the AirspaceVolume, as text: a number, or a word such as `GND` or `UNL`. [SAA IRD]: "The vertical position of the airspace ceiling." |
 | `upper_limit_uom` | string | The `uom` of `upperLimit`: `FT`, `FL` (flight level) or `OTHER`. |
-| `upper_limit_reference` | string | Source `upperLimitReference`: "The reference surface used for the value of the upper limit. For example, Mean Sea Level, Ground, standard pressure, etc." [SAA IRD]: `MSL`, `SFC`, `STD`, `OTHER`. |
+| `upper_limit_reference` | string | Source `upperLimitReference`: "The reference surface used for the value of the upper limit. For example, Mean Sea Level, Ground, standard pressure, etc." [SAA IRD]: `MSL`, `SFC`, `STD`, `OTHER`; null on some rows. |
 | `upper_limit_note` | string | The `INCLUSIVE` or `EXCLUSIVE` annotation on `upperLimit` [SAA IRD]: whether the ceiling itself belongs to the airspace. |
 | `upper_ft` | float64 | Added by this mirror. `upper_limit` as a number of feet: `FT` as is, `FL` times 100. Null for `UNL` and other words. Its datum is `upper_limit_reference`. |
 | `lower_limit` | string | Source `lowerLimit` of the AirspaceVolume, as text: a number, or a word such as `GND` or `UNL`. [SAA IRD]: "The vertical position of the airspace floor." |
 | `lower_limit_uom` | string | The `uom` of `lowerLimit`: `FT` or `FL`. |
-| `lower_limit_reference` | string | Source `lowerLimitReference`, as for the upper limit: `MSL`, `SFC`, `STD`. |
+| `lower_limit_reference` | string | Source `lowerLimitReference`, as for the upper limit: `MSL`, `SFC`, `STD`, `OTHER`; null on some rows (the source gives none). |
 | `lower_limit_note` | string | The `INCLUSIVE` or `EXCLUSIVE` annotation on `lowerLimit` [SAA IRD]. |
 | `lower_ft` | float64 | Added by this mirror. `lower_limit` as a number of feet, as `upper_ft`. Null for `GND` (the surface). |
 | `minimum_limit` | string | Source `minimumLimit`: "When specified, the minimum limit overrides the lower limit, in those parts of the airspace where the lower limit is situated below the minimum limit" [SAA IRD]. Usually null. |
@@ -96,6 +96,7 @@ More recipes, and the traps in the FAA's coding, are in the [agent guide](AGENTS
 | `maximum_limit` | string | Source `maximumLimit`: "When specified, the maximum limit overrides the upper limit, in those parts of the airspace where the upper limit is situated below the maximum limit" [SAA IRD]. Usually null. |
 | `maximum_limit_uom` | string | The `uom` of `maximumLimit`. |
 | `maximum_limit_reference` | string | Source `maximumLimitReference`. |
+| `maximum_limit_note` | string | The `INCLUSIVE` or `EXCLUSIVE` annotation on `maximumLimit`. |
 | `horizontal_projection_from` | string | Added by this mirror. Set where the volume has no shape of its own and names another airspace in the same file (AirspaceVolumeDependency `HORZ_PROJECTION`): the designator of that airspace, whose shape the row takes. |
 | `conditional_exclusion` | string | Source `conditionalExclusion`: "If there is a conditional exclusion associated with this SAA" [SAA IRD], `YES` or `NO`. |
 | `conditional_exclusion_note` | string | The annotation that "will describe the exclusion" [SAA IRD]. |

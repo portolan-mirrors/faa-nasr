@@ -197,6 +197,10 @@ def read_message(name: str, data: bytes) -> list[dict]:
             mn_v, mn_u, mn_r = limit(vol, "minimumLimit")
             mx_v, mx_u, mx_r = limit(vol, "maximumLimit")
             vnotes = notes(vol)
+            stray = set(vnotes) - VOLUME_NOTES
+            if stray:
+                raise SystemExit(f"{name}: annotations on {sorted(stray)} of a volume; "
+                                 "add columns for them in tools/saa.py and tools/columns.py")
             contrib = kid(vol, "contributorAirspace")
             geom = surface_geometry(vol)
             closed = None
@@ -228,6 +232,7 @@ def read_message(name: str, data: bytes) -> list[dict]:
                 "minimum_limit": mn_v, "minimum_limit_uom": mn_u, "minimum_limit_reference": mn_r,
                 "minimum_limit_note": vnotes.get("minimumLimit"),
                 "maximum_limit": mx_v, "maximum_limit_uom": mx_u, "maximum_limit_reference": mx_r,
+                "maximum_limit_note": vnotes.get("maximumLimit"),
                 "_contributor": to_plain(contrib) if contrib is not None else None,
                 "horizontal_projection_from": None,
                 "conditional_exclusion": ext.get("conditionalExclusion"),
@@ -284,6 +289,10 @@ def inner_files(outer: Path) -> list[tuple[str, bytes]]:
                 names = sorted(n for n in z3.namelist() if n.lower().endswith(".xml"))
                 return [(Path(n).name, z3.read(n)) for n in names]
 
+
+# The volume properties whose INCLUSIVE/EXCLUSIVE annotation has a column; an
+# annotation on any other stops the build rather than being dropped.
+VOLUME_NOTES = {"upperLimit", "lowerLimit", "minimumLimit", "maximumLimit"}
 
 # The fields a copy of an airspace in another airspace's file may lack.
 IGNORED_IN_COPY = {"source_file", "activity", "status_activation", "traffic_allowed",

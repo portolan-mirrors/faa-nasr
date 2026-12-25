@@ -83,7 +83,10 @@ jobs:
   rebuild:
     needs: probe
     if: needs.probe.outputs.changed == 'probe'
-    runs-on: ubuntu-latest
+    # Pinned: the build uses the system Python and apt's python3-gdal (Python
+    # 3.12, GDAL 3.8.4 on 24.04); a new release changes them, and GDAL's arc
+    # handling decides the published geometry. Move it by a deliberate edit.
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     permissions:
       contents: read
@@ -158,7 +161,8 @@ jobs:
           python3 tests/run_all.py
           if [ "$CHANGED" = "true" ]; then
             # The rebuilt collections are read from the local build.
-            LAYOUT_DATA_DIR="$RUNNER_TEMP/work/sync/publish" python3 tests/test_layout.py
+            LAYOUT_DATA_DIR="$RUNNER_TEMP/work/sync/publish" LAYOUT_LOCAL_COLLECTIONS="$COLLECTIONS" \
+              python3 tests/test_layout.py
             QUERY_DATA_DIR="$RUNNER_TEMP/work/sync/publish" QUERY_LOCAL_COLLECTIONS="$COLLECTIONS" \
               python3 tests/test_queries.py
           else
