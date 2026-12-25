@@ -70,7 +70,7 @@
       ]
     }
   },
-  "updated": "2026-12-25T14:17:31Z",
+  "updated": "2026-12-25T15:21:38Z",
   "nasr:cycle": "2026-12-24",
   "nasr:source_last_modified": "Wed, 25 Nov 2026 06:42:38 GMT",
   "assets": {
@@ -82,8 +82,8 @@
       "roles": [
         "data"
       ],
-      "file:size": 805788,
-      "file:checksum": "1220586cd66cdd580e7a716e52669d81c804bcf7d09bf6e485674bbc4631238cd5d5",
+      "file:size": 805448,
+      "file:checksum": "1220aca3f4ae956e2efaa0b65512586fe24bf9d278371651971071b64dd7024ab5a3",
       "table:primary_geometry": "geometry",
       "table:row_count": 1535
     },
@@ -95,8 +95,8 @@
       "roles": [
         "visual"
       ],
-      "file:size": 15502610,
-      "file:checksum": "122048479a8313b9cc037bc7517884696b56f751bbece2254dd7730957fddc6a5ae5",
+      "file:size": 15502614,
+      "file:checksum": "12200e2884960f4438cd088f38556a88983d4b12f607636c60d6ffc90d0f14bcc79f",
       "pmtiles:layers": [
         "special-use-airspace"
       ]
@@ -145,6 +145,29 @@
       ],
       "file:size": 4949486,
       "file:checksum": "122014c2ce2c8fd1e08450e5e8dfb4cd7f0cc3b4702b1c11898ee72d7fbf17e821d9"
+    },
+    "version-2026-12-24": {
+      "href": "./versions/2026-12-24/special-use-airspace.parquet",
+      "type": "application/vnd.apache.parquet",
+      "title": "Earlier version: NASR cycle 2026-12-24 (GeoParquet)",
+      "description": "The file served for an earlier cycle, before a sync replaced it. Never overwritten.",
+      "roles": [
+        "archive"
+      ],
+      "file:size": 805788,
+      "file:checksum": "1220586cd66cdd580e7a716e52669d81c804bcf7d09bf6e485674bbc4631238cd5d5"
+    },
+    "version-2026-12-24-pmtiles": {
+      "href": "./versions/2026-12-24/special-use-airspace.pmtiles",
+      "type": "application/vnd.pmtiles",
+      "title": "Earlier version: NASR cycle 2026-12-24 (PMTiles)",
+      "description": "The file served for an earlier cycle, before a sync replaced it. Never overwritten.",
+      "roles": [
+        "archive",
+        "visual"
+      ],
+      "file:size": 15502610,
+      "file:checksum": "122048479a8313b9cc037bc7517884696b56f751bbece2254dd7730957fddc6a5ae5"
     }
   },
   "links": [

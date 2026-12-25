@@ -141,7 +141,7 @@ More recipes, and the traps in the FAA's coding, are in the [agent guide](AGENTS
   cycle 2026-12-24; Last-Modified Wed, 25 Nov 2026 06:46:17 GMT, 660,995 bytes, sha256 `5497c81875e341db10b7eb611ecfe0398f299393917f2b9afb326e90ac92c842`.
 - Conversion: [`tools/build_data.py`](https://github.com/portolan-mirrors/faa-nasr/blob/main/tools/build_data.py); column meanings and
   their sources in [`tools/columns.py`](https://github.com/portolan-mirrors/faa-nasr/blob/main/tools/columns.py). PMTiles by tippecanoe.
-- Metadata regenerated: 2026-12-25T14:17:31Z. A daily job checks the FAA's subscription page and
+- Metadata regenerated: 2026-12-25T15:21:38Z. A daily job checks the FAA's subscription page and
   rebuilds when a new cycle takes effect ([`tools/sync.py`](https://github.com/portolan-mirrors/faa-nasr/blob/main/tools/sync.py)).
 
 ## License

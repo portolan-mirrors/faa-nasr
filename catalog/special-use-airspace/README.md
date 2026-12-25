@@ -30,7 +30,7 @@ Rows by `operation`, measured at build time:
 | `SUBTR` | 233 |
 | `UNION` | 62 |
 
-Earlier cycles stay in the bucket as `version-<cycle>` assets in `collection.json`: none yet; this is the first cycle mirrored.
+Earlier cycles stay in the bucket as `version-<cycle>` assets in `collection.json`: `2026-12-24`.
 
 ## Quickstart
 
@@ -120,7 +120,7 @@ More recipes, and the traps in the FAA's coding, are in the [agent guide](AGENTS
   cycle 2026-12-24; Last-Modified Wed, 25 Nov 2026 06:42:38 GMT, 4,949,486 bytes, sha256 `14c2ce2c8fd1e08450e5e8dfb4cd7f0cc3b4702b1c11898ee72d7fbf17e821d9`.
 - Conversion: [`tools/build_data.py`](https://github.com/portolan-mirrors/faa-nasr/blob/main/tools/build_data.py); column meanings and
   their sources in [`tools/columns.py`](https://github.com/portolan-mirrors/faa-nasr/blob/main/tools/columns.py). PMTiles by tippecanoe.
-- Metadata regenerated: 2026-12-25T14:17:31Z. A daily job checks the FAA's subscription page and
+- Metadata regenerated: 2026-12-25T15:21:38Z. A daily job checks the FAA's subscription page and
   rebuilds when a new cycle takes effect ([`tools/sync.py`](https://github.com/portolan-mirrors/faa-nasr/blob/main/tools/sync.py)).
 
 ## License

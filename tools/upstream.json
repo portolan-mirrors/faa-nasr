@@ -36,27 +36,31 @@
    "url": "https://nfdc.faa.gov/webContent/28DaySub/2026-12-24/class_airspace_shape_files.zip",
    "size": 150804131,
    "last_modified": "Wed, 25 Nov 2026 06:42:38 GMT",
-   "label": "2026-12-24"
+   "label": "2026-12-24",
+   "data_label": "2026-12-24"
   },
   "special-use-airspace": {
    "url": "https://nfdc.faa.gov/webContent/28DaySub/2026-12-24/aixm5.0.zip",
    "size": 4949486,
    "last_modified": "Wed, 25 Nov 2026 06:42:38 GMT",
-   "label": "2026-12-24"
+   "label": "2026-12-24",
+   "data_label": "2026-12-24b20261225T1521Z"
   },
   "navaids": {
    "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/24_Dec_2026_NAV_CSV.zip",
    "size": 660995,
    "last_modified": "Wed, 25 Nov 2026 06:46:17 GMT",
-   "label": "2026-12-24"
+   "label": "2026-12-24",
+   "data_label": "2026-12-24"
   },
   "fixes": {
    "url": "https://nfdc.faa.gov/webContent/28DaySub/extra/24_Dec_2026_FIX_CSV.zip",
    "size": 3808577,
    "last_modified": "Wed, 25 Nov 2026 06:46:17 GMT",
-   "label": "2026-12-24"
+   "label": "2026-12-24",
+   "data_label": "2026-12-24"
   }
  },
- "checked": "2026-12-25T14:17:31Z",
- "synced": "2026-12-25T14:17:31Z"
+ "checked": "2026-12-25T15:21:38Z",
+ "synced": "2026-12-25T15:21:38Z"
 }
