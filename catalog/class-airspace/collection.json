@@ -1,0 +1,373 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/table/v1.2.0/schema.json",
+    "https://stac-extensions.github.io/web-map-links/v1.3.0/schema.json"
+  ],
+  "id": "class-airspace",
+  "title": "Class B, C, D and E airspace",
+  "description": "The lateral and vertical limits of US controlled airspace, Class B, C, D and E, from the FAA's `Class_Airspace` shapefile in the 28-day [NASR subscription](https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/2026-12-24), cycle effective 2026-12-24. One polygon per shelf or area, with floor and ceiling as the FAA codes them. GeoParquet in NAD83 as published, with PMTiles. Read the [agent guide](AGENTS.md) before you query: several of the FAA's codes are undocumented. Not for navigation. This is a copy of one 28-day cycle for analysis and mapping; it has no NOTAMs and no temporary flight restrictions. Pilots and drone operators use current FAA charts, NOTAMs and the FAA's own tools.",
+  "license": "other",
+  "keywords": [
+    "aviation",
+    "airspace",
+    "FAA",
+    "NASR",
+    "AIRAC",
+    "aeronautical data",
+    "United States",
+    "class B",
+    "class C",
+    "class D",
+    "class E",
+    "controlled airspace"
+  ],
+  "providers": [
+    {
+      "name": "U.S. Federal Aviation Administration, Aeronautical Information Services",
+      "description": "Publishes the National Airspace System Resources (NASR) subscription every 28 days on the AIRAC cycle.",
+      "roles": [
+        "producer",
+        "licensor"
+      ],
+      "url": "https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/"
+    },
+    {
+      "name": "Portolan Mirrors",
+      "description": "Converts one NASR cycle's class airspace shapefile, special use airspace AIXM files and navaid and fix CSVs to GeoParquet and PMTiles, writes the documentation, styles and thumbnails, copies the source files, and hosts the mirror on Source Cooperative.",
+      "roles": [
+        "processor",
+        "host"
+      ],
+      "url": "https://github.com/portolan-mirrors/faa-nasr",
+      "email": "nissim@radiant.earth"
+    }
+  ],
+  "attribution": "U.S. Federal Aviation Administration, Aeronautical Information Services",
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -180.0,
+          -14.575317,
+          180.0,
+          75.0
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2026-12-24T09:01:00Z",
+          "2027-01-21T09:01:00Z"
+        ]
+      ]
+    }
+  },
+  "updated": "2026-12-25T14:17:31Z",
+  "nasr:cycle": "2026-12-24",
+  "nasr:source_last_modified": "Wed, 25 Nov 2026 06:42:38 GMT",
+  "assets": {
+    "data": {
+      "href": "./class-airspace.parquet",
+      "type": "application/vnd.apache.parquet",
+      "title": "Class B, C, D and E airspace, GeoParquet",
+      "description": "Every record of the source for this cycle, rows in Hilbert order, with a bbox covering column. See the agent guide.",
+      "roles": [
+        "data"
+      ],
+      "file:size": 152585083,
+      "file:checksum": "122042a70f3c9193ef3089bdbf41bd1fb786dd191fc2e3b1ddf94b5491cb83f52129",
+      "table:primary_geometry": "geometry",
+      "table:row_count": 5625
+    },
+    "pmtiles": {
+      "href": "./class-airspace.pmtiles",
+      "type": "application/vnd.pmtiles",
+      "title": "Class B, C, D and E airspace, PMTiles (layer: class-airspace)",
+      "description": "Vector tiles, zoom 0 to 12, for the styles. Carries `ident`, `name`, `class`, `local_type`, `upper_desc`, `upper_val`, `upper_code`, `lower_val`, `lower_code`, `wkhr_code`. No feature is dropped at any zoom. NAD83 coordinates are tiled as if they were WGS84.",
+      "roles": [
+        "visual"
+      ],
+      "file:size": 61773795,
+      "file:checksum": "122052e3fae02949edfdfe501a0f1191e62653ae529ec9cb2cc8404136342b57983b",
+      "pmtiles:layers": [
+        "class-airspace"
+      ]
+    },
+    "style-class": {
+      "href": "./styles/class.json",
+      "type": "application/vnd.mapbox.style+json",
+      "title": "Airspace by class (FAA chart colours)",
+      "description": "Airspace class (`class`), in the colours of FAA sectional charts as the [Aeronautical Chart User's Guide](https://www.faa.gov/air_traffic/flight_info/aeronav/digital_products/aero_guide/) describes them: blue for Class B and D, magenta for Class C and E; D and E are lighter here so the four read apart. Class B is drawn on top.",
+      "roles": [
+        "style",
+        "default"
+      ],
+      "file:size": 2362,
+      "file:checksum": "12205544edd99857898c8d8115e01ddc62c45ad7c5eca77485462cf5a5f3d9a6353b"
+    },
+    "style-local-type": {
+      "href": "./styles/local-type.json",
+      "type": "application/vnd.mapbox.style+json",
+      "title": "Airspace by FAA local type (Class E subtypes)",
+      "description": "The FAA's `local_type`, which splits Class E into E2 to E7; see the column description for what the subscription says about each.",
+      "roles": [
+        "style"
+      ],
+      "file:size": 2658,
+      "file:checksum": "12203b0eaad49d13f55c83f5dee372222dbae46fab44ed4d34ea1ab2ff04afda2e78"
+    },
+    "thumbnail": {
+      "href": "./thumbnail.png",
+      "type": "image/png",
+      "title": "Class B, C, D and E airspace: default style over a light basemap",
+      "description": "Rendered by tools/thumbnail.py from the PMTiles over the contiguous United States, drawn over the Esri World Light Gray Base basemap: Esri, HERE, Garmin, (c) OpenStreetMap contributors, and the GIS user community (Esri's terms).",
+      "roles": [
+        "thumbnail"
+      ],
+      "file:size": 508831,
+      "file:checksum": "12201696a7144c6bd7e2bd35ccbe8e3ac2c56dde3264073b8cdd4f8f5d4c18bcf741"
+    },
+    "source": {
+      "href": "./sources/2026-12-24/class_airspace_shape_files.zip",
+      "type": "application/zip",
+      "title": "FAA Class B, C, D and E airspace shapefile, cycle 2026-12-24 (this cycle)",
+      "description": "A byte-for-byte copy of [class_airspace_shape_files.zip](https://nfdc.faa.gov/webContent/28DaySub/2026-12-24/class_airspace_shape_files.zip) from nfdc.faa.gov (Last-Modified Wed, 25 Nov 2026 06:42:38 GMT), the file this collection was converted from. Copied because nfdc.faa.gov sends no CORS headers, so a browser cannot read the original.",
+      "roles": [
+        "source"
+      ],
+      "file:size": 150804131,
+      "file:checksum": "1220f1853fe928bb25df346d170d2fdcc1422aaacc58ba9e741e25285e12f349e61c"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "FAA NASR airspace, navaids and fixes"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "FAA NASR airspace, navaids and fixes"
+    },
+    {
+      "rel": "self",
+      "href": "https://data.source.coop/portolan-mirrors/faa-nasr/class-airspace/collection.json",
+      "type": "application/json",
+      "title": "Class B, C, D and E airspace"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Collection README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Collection agent guide"
+    },
+    {
+      "rel": "via",
+      "href": "https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/2026-12-24",
+      "type": "text/html",
+      "title": "FAA 28-day NASR subscription, cycle effective 2026-12-24 (original source)"
+    },
+    {
+      "rel": "license",
+      "href": "https://www.usa.gov/government-copyright",
+      "type": "text/html",
+      "title": "U.S. government works are not subject to copyright in the United States (17 U.S.C. 105)"
+    },
+    {
+      "rel": "pmtiles",
+      "href": "./class-airspace.pmtiles",
+      "type": "application/vnd.pmtiles",
+      "title": "Class B, C, D and E airspace, PMTiles (layer: class-airspace)",
+      "pmtiles:layers": [
+        "class-airspace"
+      ]
+    },
+    {
+      "rel": "related",
+      "href": "https://adds-faa.opendata.arcgis.com/datasets/faa::class-airspace",
+      "type": "text/html",
+      "title": "FAA ADDS: Class Airspace (the FAA's own web layer of this data)"
+    },
+    {
+      "rel": "alternate",
+      "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/faa-nasr/class-airspace/collection.json",
+      "type": "text/html",
+      "title": "Class B, C, D and E airspace in the Portolan data browser"
+    },
+    {
+      "rel": "vcs",
+      "href": "https://github.com/portolan-mirrors/faa-nasr",
+      "type": "text/html",
+      "title": "Source repository"
+    },
+    {
+      "rel": "issues",
+      "href": "https://github.com/portolan-mirrors/faa-nasr/issues",
+      "type": "text/html",
+      "title": "Issue tracker"
+    },
+    {
+      "rel": "about",
+      "href": "https://source.coop/portolan-mirrors/faa-nasr",
+      "type": "text/html",
+      "title": "Hosting page on Source Cooperative"
+    }
+  ],
+  "table:columns": [
+    {
+      "name": "source_index",
+      "type": "int64",
+      "description": "Added by this mirror. The record's 0-based position in `Class_Airspace.shp`. Unique within a version, not stable across cycles."
+    },
+    {
+      "name": "ident",
+      "type": "string",
+      "description": "Source column `IDENT`, undocumented. A location identifier; on Class B, C and D rows it matches the airport in `name` (for example `MSY`, NEW ORLEANS CLASS B). Several rows share one `ident`: a Class B is drawn as several shelves."
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "description": "Source column `NAME`, undocumented. The airspace's name, such as `NEW ORLEANS CLASS B` or `YUMA CLASS E2`."
+    },
+    {
+      "name": "upper_desc",
+      "type": "string",
+      "description": "Source column `UPPER_DESC`, undocumented code that qualifies the ceiling. Values: `AA`, `TI`, `TNI`, `ANI`; `AA` comes with `upper_val` -9998. See the agent guide for the counts."
+    },
+    {
+      "name": "upper_val",
+      "type": "string",
+      "description": "Source column `UPPER_VAL`, the ceiling as text, in `upper_uom` above `upper_code`. -9998 is a placeholder with no numeric ceiling (it appears only with `upper_desc` `AA` or `ANI`)."
+    },
+    {
+      "name": "upper_uom",
+      "type": "string",
+      "description": "Source column `UPPER_UOM`: `FT` (feet); null on all but one row where `upper_val` is -9998."
+    },
+    {
+      "name": "upper_code",
+      "type": "string",
+      "description": "Source column `UPPER_CODE`: `MSL` (above mean sea level), or null where `upper_val` is -9998."
+    },
+    {
+      "name": "lower_desc",
+      "type": "string",
+      "description": "Source column `LOWER_DESC`, undocumented code that qualifies the floor; null on almost every row, `ANI` on the rest."
+    },
+    {
+      "name": "lower_val",
+      "type": "string",
+      "description": "Source column `LOWER_VAL`, the floor as text, in `lower_uom` above `lower_code`. `0` with `SFC` is the surface."
+    },
+    {
+      "name": "lower_uom",
+      "type": "string",
+      "description": "Source column `LOWER_UOM`: `FT` (feet)."
+    },
+    {
+      "name": "lower_code",
+      "type": "string",
+      "description": "Source column `LOWER_CODE`: `SFC` (the value is height above the surface; Class E5 floors of 700 ft are coded `700`, `SFC`, as paragraph 6005 of JO 7400.11 names E5 \"extending upward from 700 feet or more above the surface\" [FR 2020]) or `MSL` (above mean sea level)."
+    },
+    {
+      "name": "type_code",
+      "type": "string",
+      "description": "Source column `TYPE_CODE`: `CLASS` on every row."
+    },
+    {
+      "name": "local_type",
+      "type": "string",
+      "description": "Source column `LOCAL_TYPE`: `CLASS_B`, `CLASS_C`, `CLASS_D`, or a Class E subtype `CLASS_E2` to `CLASS_E7`. E2, E4 and E5 are the designations of paragraphs 6002 (surface areas), 6004 (extensions to a Class D or E surface area) and 6005 (from 700 ft or more above the surface) of FAA Order JO 7400.11 [FR 2020]; the subscription does not define E3, E6 or E7."
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "description": "Source column `CLASS`: the airspace class, `B`, `C`, `D` or `E`."
+    },
+    {
+      "name": "mil_code",
+      "type": "string",
+      "description": "Source column `MIL_CODE`, undocumented: `CIV` or `CIVIL`, two spellings in the source."
+    },
+    {
+      "name": "comm_name",
+      "type": "string",
+      "description": "Source column `COMM_NAME`, undocumented; null on every row of this version."
+    },
+    {
+      "name": "level",
+      "type": "string",
+      "description": "Source column `LEVEL`, undocumented: `L` on every row but one (null)."
+    },
+    {
+      "name": "sector",
+      "type": "string",
+      "description": "Source column `SECTOR`, undocumented: the sector of a Class B or C, such as `AREA A`; null on most rows."
+    },
+    {
+      "name": "onshore",
+      "type": "string",
+      "description": "Source column `ONSHORE`, undocumented: `1` or `0`; the `0` rows are offshore areas such as HAWAIIAN ISLANDS LOW."
+    },
+    {
+      "name": "exclusion",
+      "type": "string",
+      "description": "Source column `EXCLUSION`, undocumented: `1` or `0`."
+    },
+    {
+      "name": "wkhr_code",
+      "type": "string",
+      "description": "Source column `WKHR_CODE`, undocumented working-hours code: `H24`, `NOTAM` or `RMK` (see `wkhr_rmk`)."
+    },
+    {
+      "name": "wkhr_rmk",
+      "type": "string",
+      "description": "Source column `WKHR_RMK`, working-hours remark, such as \"Legal description references NOTAM\". Two rows hold the literal text `<Null>`, copied as published."
+    },
+    {
+      "name": "dst",
+      "type": "string",
+      "description": "Source column `DST`, undocumented; null on every row of this version."
+    },
+    {
+      "name": "gmtoffset",
+      "type": "string",
+      "description": "Source column `GMTOFFSET`, undocumented; null on every row of this version."
+    },
+    {
+      "name": "eff_date",
+      "type": "date",
+      "description": "The 28-day NASR cycle's effective date. Added by this mirror; the shapefile carries no date. It is the same on every row of a version; the archived versions keep their own."
+    },
+    {
+      "name": "geometry_repaired",
+      "type": "boolean",
+      "description": "Added by this mirror. True where the source polygon was invalid and was repaired with ST_MakeValid."
+    },
+    {
+      "name": "geometry",
+      "type": "binary",
+      "description": "The lateral boundary, a Polygon or MultiPolygon, in NAD83 (EPSG:4269) as the shapefile's .prj states, longitude then latitude. The source's Z of 0 is dropped."
+    },
+    {
+      "name": "bbox",
+      "type": "struct",
+      "description": "Added by this mirror. The feature's bounding box (GeoParquet 1.1 covering), for fast spatial filters."
+    }
+  ],
+  "table:row_count": 5625
+}

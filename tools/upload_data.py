@@ -33,6 +33,8 @@ every later run. Use ``--force`` to re-upload the data and clear that state.
 from __future__ import annotations
 
 import argparse
+import fcntl
+import hashlib
 import sys
 from pathlib import Path
 
@@ -63,6 +65,8 @@ PUBLISHABLE_SUFFIXES = {
     ".tif",
     ".tiff",
     ".laz",
+    # The FAA source archives, copied because nfdc.faa.gov sends no CORS headers.
+    ".zip",
 }
 
 
@@ -122,6 +126,46 @@ def collect_data_uploads(
     return uploads
 
 
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def create_only_all(session, bucket: str, uploads: list) -> list[str]:
+    """Write each object with If-None-Match: *, so S3 refuses to replace an
+    existing key. A refused key passes only when the object already there has
+    the same bytes (a retry of an earlier run); any other content fails."""
+    from botocore.exceptions import ClientError
+
+    s3 = session.client("s3")
+    failed = []
+    for u in uploads:
+        try:
+            with u.local.open("rb") as body:
+                s3.put_object(Bucket=bucket, Key=u.key, Body=body,
+                              ContentType=u.content_type, IfNoneMatch="*")
+            print(f"  created  {u.key}", flush=True)
+        except ClientError as exc:
+            code = exc.response.get("Error", {}).get("Code", "")
+            if code not in ("PreconditionFailed", "ConditionalRequestConflict", "412"):
+                print(f"  FAILED  {u.key}: {exc}", file=sys.stderr, flush=True)
+                failed.append(u.key)
+                continue
+            h = hashlib.sha256()
+            for chunk in s3.get_object(Bucket=bucket, Key=u.key)["Body"].iter_chunks(1 << 20):
+                h.update(chunk)
+            if h.hexdigest() == sha256_file(u.local):
+                print(f"  exists, same bytes  {u.key}", flush=True)
+            else:
+                print(f"  FAILED  {u.key}: exists with different bytes; archives are never "
+                      "replaced", file=sys.stderr, flush=True)
+                failed.append(u.key)
+    return failed
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Upload staged data files to the catalog's bucket prefix.",
@@ -135,17 +179,51 @@ def main() -> int:
         action="store_true",
         help="re-upload everything; skip the remote listing",
     )
+    parser.add_argument(
+        "--create-only",
+        action="store_true",
+        help="never replace an object: write each key only if it does not exist, "
+             "accept an existing object with the same bytes, fail on any other "
+             "(for archives, which are immutable)",
+    )
+    parser.add_argument(
+        "--data-dir",
+        help="walk this directory instead of data_dir (the sync job stages "
+             "only what it rebuilt)",
+    )
     args = parser.parse_args()
 
     config = load_config()
+    if args.data_dir is not None:
+        if not args.data_dir.strip():
+            print("--data-dir is empty; refusing to fall back to data_dir", file=sys.stderr)
+            return 1
+        config["data_dir"] = args.data_dir
     base = data_root(config)
+    if not base.is_dir():
+        print(f"{base} is not a directory", file=sys.stderr)
+        return 1
+    # tools/build_data.py holds <work>/.build.lock exclusively for its whole
+    # run; holding it shared for the whole upload means no file read here
+    # comes from a build that is still running or being promoted.
+    with (base.parent / ".build.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_SH)
+        return upload(args, config, base)
+
+
+def upload(args: argparse.Namespace, config: dict, base: Path) -> int:
+    # The builder leaves this marker while it swaps files in; a publish dir
+    # that still carries it was left mid-promotion and may mix two builds.
+    if (base / ".promotion-incomplete").exists():
+        print(f"{base} has .promotion-incomplete: a build was interrupted. Rebuild first.")
+        return 1
 
     stale = unedited_sentinels(config)
     if stale:
         print("catalog.publish.yaml still carries template values:")
         for value in stale:
             print(f"  {value}")
-        print("\nEdit write_prefix and public_base, then see SETUP.md.")
+        print("\nEdit write_prefix and public_base (see \"How the catalog publishes\" in AGENTS.md).")
         return 1
 
     bucket, prefix = split_s3_uri(config["write_prefix"])
@@ -154,8 +232,15 @@ def main() -> int:
         print(f"nothing under {base}/ to upload", file=sys.stderr)
         return 1
 
-    index = {} if args.force else remote_index(bucket, prefix, config)
-    changed = [u for u in uploads if args.force or not is_unchanged(u, index)]
+    if args.create_only and args.force:
+        print("--create-only and --force contradict each other", file=sys.stderr)
+        return 1
+    if args.create_only:
+        index = {}
+        changed = list(uploads)  # every key is checked against the bucket
+    else:
+        index = {} if args.force else remote_index(bucket, prefix, config)
+        changed = [u for u in uploads if args.force or not is_unchanged(u, index)]
 
     print(f"data_dir:    {base}/")
     print(f"target:      s3://{bucket}/{prefix}")
@@ -185,7 +270,8 @@ def main() -> int:
     except Exception as exc:  # noqa: BLE001 - stop before any upload
         sys.exit(f"cannot build an AWS session: {exc}")
 
-    failed = upload_all(session, bucket, changed)
+    failed = (create_only_all(session, bucket, changed) if args.create_only
+              else upload_all(session, bucket, changed))
     if failed:
         print(f"\n{len(failed)} of {len(changed)} file(s) failed:",
               file=sys.stderr)

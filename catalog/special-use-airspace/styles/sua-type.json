@@ -1,0 +1,149 @@
+{
+  "version": 8,
+  "name": "Special use airspace by type",
+  "metadata": {
+    "portolan:collection": "special-use-airspace",
+    "description": "Special use airspace type (`sua_type`): prohibited, restricted, warning and alert areas, military operations areas and national security areas, prohibited and restricted drawn on top. Volumes with `operation` `SUBTR` are cut out of their airspace, so they are not drawn."
+  },
+  "sources": {
+    "special-use-airspace": {
+      "type": "vector",
+      "url": "pmtiles://../special-use-airspace.pmtiles",
+      "attribution": "U.S. Federal Aviation Administration, Aeronautical Information Services"
+    }
+  },
+  "layers": [
+    {
+      "id": "special-use-airspace-fill",
+      "type": "fill",
+      "source": "special-use-airspace",
+      "source-layer": "special-use-airspace",
+      "paint": {
+        "fill-color": [
+          "match",
+          [
+            "get",
+            "sua_type"
+          ],
+          "PA",
+          "#a50026",
+          "RA",
+          "#e8412c",
+          "WA",
+          "#f99d3a",
+          "AA",
+          "#e6c619",
+          "MOA",
+          "#7b4fa3",
+          "NSA",
+          "#1b9e77",
+          "#999999"
+        ],
+        "fill-opacity": 0.25
+      },
+      "layout": {
+        "fill-sort-key": [
+          "match",
+          [
+            "get",
+            "sua_type"
+          ],
+          "PA",
+          6,
+          "RA",
+          5,
+          "NSA",
+          4,
+          "WA",
+          3,
+          "AA",
+          2,
+          "MOA",
+          1,
+          0
+        ]
+      },
+      "filter": [
+        "!=",
+        [
+          "get",
+          "operation"
+        ],
+        "SUBTR"
+      ]
+    },
+    {
+      "id": "special-use-airspace-outline",
+      "type": "line",
+      "source": "special-use-airspace",
+      "source-layer": "special-use-airspace",
+      "paint": {
+        "line-color": [
+          "match",
+          [
+            "get",
+            "sua_type"
+          ],
+          "PA",
+          "#a50026",
+          "RA",
+          "#e8412c",
+          "WA",
+          "#f99d3a",
+          "AA",
+          "#e6c619",
+          "MOA",
+          "#7b4fa3",
+          "NSA",
+          "#1b9e77",
+          "#999999"
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          3,
+          0.4,
+          8,
+          1.2,
+          12,
+          2
+        ]
+      },
+      "layout": {
+        "line-sort-key": [
+          "match",
+          [
+            "get",
+            "sua_type"
+          ],
+          "PA",
+          6,
+          "RA",
+          5,
+          "NSA",
+          4,
+          "WA",
+          3,
+          "AA",
+          2,
+          "MOA",
+          1,
+          0
+        ]
+      },
+      "filter": [
+        "!=",
+        [
+          "get",
+          "operation"
+        ],
+        "SUBTR"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,326 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/table/v1.2.0/schema.json",
+    "https://stac-extensions.github.io/web-map-links/v1.3.0/schema.json"
+  ],
+  "id": "fixes",
+  "title": "Airspace fixes (waypoints and reporting points)",
+  "description": "Named fixes from the FAA's `FIX_BASE.csv` in the 28-day [NASR subscription](https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/2026-12-24), cycle effective 2026-12-24: waypoints, reporting points, computer navigation fixes, military points and VFR waypoints, with the navaid radials that define them and the charts they appear on. GeoParquet with PMTiles. See the [agent guide](AGENTS.md). Not for navigation. This is a copy of one 28-day cycle for analysis and mapping; it has no NOTAMs and no temporary flight restrictions. Pilots and drone operators use current FAA charts, NOTAMs and the FAA's own tools.",
+  "license": "other",
+  "keywords": [
+    "aviation",
+    "airspace",
+    "FAA",
+    "NASR",
+    "AIRAC",
+    "aeronautical data",
+    "United States",
+    "fixes",
+    "waypoints",
+    "reporting points",
+    "intersections"
+  ],
+  "providers": [
+    {
+      "name": "U.S. Federal Aviation Administration, Aeronautical Information Services",
+      "description": "Publishes the National Airspace System Resources (NASR) subscription every 28 days on the AIRAC cycle.",
+      "roles": [
+        "producer",
+        "licensor"
+      ],
+      "url": "https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/"
+    },
+    {
+      "name": "Portolan Mirrors",
+      "description": "Converts one NASR cycle's class airspace shapefile, special use airspace AIXM files and navaid and fix CSVs to GeoParquet and PMTiles, writes the documentation, styles and thumbnails, copies the source files, and hosts the mirror on Source Cooperative.",
+      "roles": [
+        "processor",
+        "host"
+      ],
+      "url": "https://github.com/portolan-mirrors/faa-nasr",
+      "email": "nissim@radiant.earth"
+    }
+  ],
+  "attribution": "U.S. Federal Aviation Administration, Aeronautical Information Services",
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -180.0,
+          -14.6306,
+          180.0,
+          90.0
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2026-12-24T09:01:00Z",
+          "2027-01-21T09:01:00Z"
+        ]
+      ]
+    }
+  },
+  "updated": "2026-12-25T14:17:31Z",
+  "nasr:cycle": "2026-12-24",
+  "nasr:source_last_modified": "Wed, 25 Nov 2026 06:46:17 GMT",
+  "assets": {
+    "data": {
+      "href": "./fixes.parquet",
+      "type": "application/vnd.apache.parquet",
+      "title": "Airspace fixes (waypoints and reporting points), GeoParquet",
+      "description": "Every record of the source for this cycle, rows in Hilbert order, with a bbox covering column. See the agent guide.",
+      "roles": [
+        "data"
+      ],
+      "file:size": 3284021,
+      "file:checksum": "1220f8885c4d744efcfa923d20efceba9c1388665ecc7b9ab88c45187c5552e48c9b",
+      "table:primary_geometry": "geometry",
+      "table:row_count": 70170
+    },
+    "pmtiles": {
+      "href": "./fixes.pmtiles",
+      "type": "application/vnd.pmtiles",
+      "title": "Airspace fixes (waypoints and reporting points), PMTiles (layer: fixes)",
+      "description": "Vector tiles, zoom 0 to 12, for the styles. Carries `fix_id`, `fix_use_code`, `compulsory`, `artcc_id_low`. No feature is dropped at any zoom.",
+      "roles": [
+        "visual"
+      ],
+      "file:size": 22778062,
+      "file:checksum": "1220d9be11aa2264b837ee02daeece990aa86a489c1fab929e197a3f52edd7ee0a10",
+      "pmtiles:layers": [
+        "fixes"
+      ]
+    },
+    "style-fix-type": {
+      "href": "./styles/fix-type.json",
+      "type": "application/vnd.mapbox.style+json",
+      "title": "Fixes by type",
+      "description": "Fix type (`fix_use_code`): waypoints, reporting points, computer navigation fixes, military points, NRS waypoints, VFR waypoints and radar fixes.",
+      "roles": [
+        "style",
+        "default"
+      ],
+      "file:size": 1399,
+      "file:checksum": "12207d52a5afdf14c669772bb08a388d0fbdabb2d05220be0de6f795a2474cf93cb5"
+    },
+    "style-compulsory": {
+      "href": "./styles/compulsory.json",
+      "type": "application/vnd.mapbox.style+json",
+      "title": "Compulsory reporting points",
+      "description": "Compulsory reporting points (`compulsory`): low, high, or both, drawn larger; every other fix small and grey.",
+      "roles": [
+        "style"
+      ],
+      "file:size": 1847,
+      "file:checksum": "1220ca461963087fdf4705c4b65d90462652e9053c8b1e606562a563d90cfafc47c5"
+    },
+    "thumbnail": {
+      "href": "./thumbnail.png",
+      "type": "image/png",
+      "title": "Airspace fixes (waypoints and reporting points): default style over a light basemap",
+      "description": "Rendered by tools/thumbnail.py from the PMTiles over the contiguous United States, drawn over the Esri World Light Gray Base basemap: Esri, HERE, Garmin, (c) OpenStreetMap contributors, and the GIS user community (Esri's terms).",
+      "roles": [
+        "thumbnail"
+      ],
+      "file:size": 626048,
+      "file:checksum": "122077be35754a514f04cc6bd70e9c39dec004fcc56373f96d79e59ed43a9c040fa3"
+    },
+    "source": {
+      "href": "./sources/2026-12-24/24_Dec_2026_FIX_CSV.zip",
+      "type": "application/zip",
+      "title": "FAA Airspace fix (FIX) CSV files, cycle 2026-12-24 (this cycle)",
+      "description": "A byte-for-byte copy of [24_Dec_2026_FIX_CSV.zip](https://nfdc.faa.gov/webContent/28DaySub/extra/24_Dec_2026_FIX_CSV.zip) from nfdc.faa.gov (Last-Modified Wed, 25 Nov 2026 06:46:17 GMT), the file this collection was converted from. Copied because nfdc.faa.gov sends no CORS headers, so a browser cannot read the original.",
+      "roles": [
+        "source"
+      ],
+      "file:size": 3808577,
+      "file:checksum": "122086337e2eae6603cd94dad9c1e5afdabda49980a1fb124f7762ee5c344c6c967e"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "FAA NASR airspace, navaids and fixes"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "FAA NASR airspace, navaids and fixes"
+    },
+    {
+      "rel": "self",
+      "href": "https://data.source.coop/portolan-mirrors/faa-nasr/fixes/collection.json",
+      "type": "application/json",
+      "title": "Airspace fixes (waypoints and reporting points)"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Collection README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Collection agent guide"
+    },
+    {
+      "rel": "via",
+      "href": "https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/2026-12-24",
+      "type": "text/html",
+      "title": "FAA 28-day NASR subscription, cycle effective 2026-12-24 (original source)"
+    },
+    {
+      "rel": "license",
+      "href": "https://www.usa.gov/government-copyright",
+      "type": "text/html",
+      "title": "U.S. government works are not subject to copyright in the United States (17 U.S.C. 105)"
+    },
+    {
+      "rel": "pmtiles",
+      "href": "./fixes.pmtiles",
+      "type": "application/vnd.pmtiles",
+      "title": "Airspace fixes (waypoints and reporting points), PMTiles (layer: fixes)",
+      "pmtiles:layers": [
+        "fixes"
+      ]
+    },
+    {
+      "rel": "alternate",
+      "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/faa-nasr/fixes/collection.json",
+      "type": "text/html",
+      "title": "Airspace fixes (waypoints and reporting points) in the Portolan data browser"
+    },
+    {
+      "rel": "vcs",
+      "href": "https://github.com/portolan-mirrors/faa-nasr",
+      "type": "text/html",
+      "title": "Source repository"
+    },
+    {
+      "rel": "issues",
+      "href": "https://github.com/portolan-mirrors/faa-nasr/issues",
+      "type": "text/html",
+      "title": "Issue tracker"
+    },
+    {
+      "rel": "about",
+      "href": "https://source.coop/portolan-mirrors/faa-nasr",
+      "type": "text/html",
+      "title": "Hosting page on Source Cooperative"
+    }
+  ],
+  "table:columns": [
+    {
+      "name": "fix_id",
+      "type": "string",
+      "description": "`FIX_ID`, \"Fixed Geographical Position Identifier\" [FIX layout]."
+    },
+    {
+      "name": "icao_region_code",
+      "type": "string",
+      "description": "`ICAO_REGION_CODE`, \"International Civil Aviation Organization (ICAO) Code. In General, the First Letter of an ICAO Code refers to the Country. The Second Letter discerns the Region within the Country.\" [FIX layout] With `fix_id`, the unique key."
+    },
+    {
+      "name": "state_code",
+      "type": "string",
+      "description": "`STATE_CODE`, \"Associated State Post Office Code\" [FIX layout]."
+    },
+    {
+      "name": "country_code",
+      "type": "string",
+      "description": "`COUNTRY_CODE`, \"Country Post Office Code\" [FIX layout]."
+    },
+    {
+      "name": "fix_id_old",
+      "type": "string",
+      "description": "`FIX_ID_OLD`, \"Previous Name(s) of the Fix before It was Renamed\" [FIX layout]."
+    },
+    {
+      "name": "charting_remark",
+      "type": "string",
+      "description": "`CHARTING_REMARK`, \"Charting Information\" [FIX layout]."
+    },
+    {
+      "name": "fix_use_code",
+      "type": "string",
+      "description": "`FIX_USE_CODE`, \"FIX Type\" [FIX layout]: CN computer navigation fix, MR military reporting point, MW military waypoint, NRS NRS waypoint, RADAR, RP reporting point, VFR VFR waypoint, WP waypoint."
+    },
+    {
+      "name": "artcc_id_high",
+      "type": "string",
+      "description": "`ARTCC_ID_HIGH`, \"Denotes High ARTCC Area Of Jurisdiction\" [FIX layout]."
+    },
+    {
+      "name": "artcc_id_low",
+      "type": "string",
+      "description": "`ARTCC_ID_LOW`, \"Denotes Low ARTCC Area Of Jurisdiction\" [FIX layout]."
+    },
+    {
+      "name": "pitch_flag",
+      "type": "string",
+      "description": "`PITCH_FLAG`, \"Pitch (Y = YES or N = NO)\" [FIX layout]."
+    },
+    {
+      "name": "catch_flag",
+      "type": "string",
+      "description": "`CATCH_FLAG`, \"Catch (Y = YES or N = NO)\" [FIX layout]."
+    },
+    {
+      "name": "sua_atcaa_flag",
+      "type": "string",
+      "description": "`SUA_ATCAA_FLAG`, \"SUA/ATCAA (Y = YES or N = NO)\" [FIX layout]."
+    },
+    {
+      "name": "min_recep_alt",
+      "type": "int64",
+      "description": "`MIN_RECEP_ALT`, \"Fix Minimum Reception Altitude (MRA)\" [FIX layout]."
+    },
+    {
+      "name": "compulsory",
+      "type": "string",
+      "description": "`COMPULSORY`, \"Compulsory FIX identified as HIGH or LOW or LOW/HIGH. Null in this field identifies Non-Compulsory FIX.\" [FIX layout]"
+    },
+    {
+      "name": "charts",
+      "type": "string",
+      "description": "`CHARTS`, \"Concatenated list of the information found in the FIX_CHRT file separated by a comma\" [FIX layout]."
+    },
+    {
+      "name": "eff_date",
+      "type": "date",
+      "description": "The 28-day NASR cycle's effective date. `EFF_DATE`, \"The 28 Day NASR Subscription Effective Date\" [FIX layout], as a DATE. It is the same on every row of a version; the archived versions keep their own."
+    },
+    {
+      "name": "navaid_radials",
+      "type": "list<struct>",
+      "description": "Added by this mirror. The fix's rows of FIX_NAV.csv, nested: `nav_id` (\"NAVAID Identifier\"), `nav_type`, `bearing` (\"Bearing, Radial, Direction or Course depending on Facility Type\") and `distance` (\"DME Distance from Facility\") [FIX layout]. Null where it has none."
+    },
+    {
+      "name": "charting_types",
+      "type": "list<string>",
+      "description": "Added by this mirror. The fix's rows of FIX_CHRT.csv as a list: `CHARTING_TYPE_DESC`, \"Chart on Which Fix Is To Be Depicted\" [FIX layout]."
+    },
+    {
+      "name": "geometry",
+      "type": "binary",
+      "description": "The fix's position, a Point from `LONG_DECIMAL` and `LAT_DECIMAL` in WGS84 (OGC:CRS84) [CSV README]. The degree, minute, second and hemisphere columns it repeats are dropped."
+    },
+    {
+      "name": "bbox",
+      "type": "struct",
+      "description": "Added by this mirror. The feature's bounding box (GeoParquet 1.1 covering), for fast spatial filters."
+    }
+  ],
+  "table:row_count": 70170
+}

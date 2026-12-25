@@ -5,6 +5,9 @@ The list is explicit rather than globbed so that the gates are visible in one
 place and adding one is a deliberate edit. Run from anywhere:
 
     python3 tests/run_all.py
+
+tests/test_queries.py is not in the list: it reads the published bucket (or
+QUERY_DATA_DIR), so CI runs it separately.
 """
 import subprocess
 import sys
@@ -13,18 +16,23 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
 TESTS = [
-    "test_setup.py",       # delete this one once setup is done
     "test_links.py",
     "test_publish.py",
     "test_upload_data.py",
     "test_stac_valid.py",
     "test_conformance.py",
+    "test_layout.py",
+    "test_sync.py",
+    "test_archive.py",
+    "test_build.py",
 ]
 
 failed = []
 for name in TESTS:
     path = HERE / name
     if not path.exists():
+        print(f"missing gate {name}")
+        failed.append(name)
         continue
     print(f"\n=== {name} " + "=" * (60 - len(name)), flush=True)
     if subprocess.run([sys.executable, str(path)]).returncode != 0:

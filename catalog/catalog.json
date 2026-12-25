@@ -2,16 +2,25 @@
   "type": "Catalog",
   "stac_version": "1.1.0",
   "stac_extensions": [
-    "https://schemas.portolan-sdi.org/portolan/v0.2.0/schema.json"
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json"
   ],
-  "id": "example-catalog",
-  "title": "Example Catalog",
-  "description": "TODO(setup): one or two sentences saying what this catalog holds, who produced the data, and who it is for. A person and an agent both read this first.",
+  "id": "faa-nasr",
+  "title": "FAA NASR airspace, navaids and fixes",
+  "description": "Mirror of the US Federal Aviation Administration's 28-day [NASR subscription](https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/): Class B, C, D and E airspace, special use airspace, navaids and fixes, as GeoParquet with PMTiles, one cycle at a time (now the cycle effective 2026-12-24). Earlier cycles are kept as archived versions. A work of the US government, in the public domain in the United States. Not for navigation. This is a copy of one 28-day cycle for analysis and mapping; it has no NOTAMs and no temporary flight restrictions. Pilots and drone operators use current FAA charts, NOTAMs and the FAA's own tools. Start with the [agent guide](AGENTS.md).",
+  "updated": "2026-12-25T14:17:31Z",
+  "nasr:cycle": "2026-12-24",
   "links": [
     {
       "rel": "root",
       "href": "./catalog.json",
-      "type": "application/json"
+      "type": "application/json",
+      "title": "FAA NASR airspace, navaids and fixes"
+    },
+    {
+      "rel": "self",
+      "href": "https://data.source.coop/portolan-mirrors/faa-nasr/catalog.json",
+      "type": "application/json",
+      "title": "FAA NASR airspace, navaids and fixes"
     },
     {
       "rel": "describedby",
@@ -26,14 +35,70 @@
       "title": "Catalog agent guide"
     },
     {
+      "rel": "icon",
+      "href": "./_assets/icon.png",
+      "type": "image/png",
+      "title": "Airspace rings around a runway (catalog icon, not an FAA logo)"
+    },
+    {
+      "rel": "via",
+      "href": "https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/",
+      "type": "text/html",
+      "title": "FAA 28-day NASR subscription (original source)"
+    },
+    {
+      "rel": "license",
+      "href": "https://www.usa.gov/government-copyright",
+      "type": "text/html",
+      "title": "U.S. government works are not subject to copyright in the United States (17 U.S.C. 105)"
+    },
+    {
+      "rel": "child",
+      "href": "./class-airspace/collection.json",
+      "type": "application/json",
+      "title": "Class B, C, D and E airspace"
+    },
+    {
+      "rel": "child",
+      "href": "./special-use-airspace/collection.json",
+      "type": "application/json",
+      "title": "Special use airspace (restricted, prohibited, warning, alert, MOA, NSA)"
+    },
+    {
+      "rel": "child",
+      "href": "./navaids/collection.json",
+      "type": "application/json",
+      "title": "Navigational aids (VOR, VORTAC, TACAN, DME, NDB)"
+    },
+    {
+      "rel": "child",
+      "href": "./fixes/collection.json",
+      "type": "application/json",
+      "title": "Airspace fixes (waypoints and reporting points)"
+    },
+    {
+      "rel": "alternate",
+      "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/faa-nasr/catalog.json",
+      "type": "text/html",
+      "title": "FAA NASR airspace, navaids and fixes in the Portolan data browser"
+    },
+    {
       "rel": "vcs",
-      "href": "https://github.com/TODO(setup)",
+      "href": "https://github.com/portolan-mirrors/faa-nasr",
+      "type": "text/html",
       "title": "Source repository"
     },
     {
       "rel": "issues",
-      "href": "https://github.com/TODO(setup)/issues",
+      "href": "https://github.com/portolan-mirrors/faa-nasr/issues",
+      "type": "text/html",
       "title": "Issue tracker"
+    },
+    {
+      "rel": "about",
+      "href": "https://source.coop/portolan-mirrors/faa-nasr",
+      "type": "text/html",
+      "title": "Hosting page on Source Cooperative"
     }
   ]
 }

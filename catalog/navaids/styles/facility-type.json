@@ -1,0 +1,70 @@
+{
+  "version": 8,
+  "name": "Navaids by facility type",
+  "metadata": {
+    "portolan:collection": "navaids",
+    "description": "Navaid type (`nav_type`): VOR family in blues, TACAN and DME in purples, NDBs in browns."
+  },
+  "sources": {
+    "navaids": {
+      "type": "vector",
+      "url": "pmtiles://../navaids.pmtiles",
+      "attribution": "U.S. Federal Aviation Administration, Aeronautical Information Services"
+    }
+  },
+  "layers": [
+    {
+      "id": "navaids-points",
+      "type": "circle",
+      "source": "navaids",
+      "source-layer": "navaids",
+      "paint": {
+        "circle-color": [
+          "match",
+          [
+            "get",
+            "nav_type"
+          ],
+          "VOR",
+          "#1f78b4",
+          "VORTAC",
+          "#08306b",
+          "VOR/DME",
+          "#4292c6",
+          "TACAN",
+          "#6a3d9a",
+          "DME",
+          "#9e9ac8",
+          "NDB",
+          "#a6611a",
+          "NDB/DME",
+          "#dfc27d",
+          "MARINE NDB",
+          "#80cdc1",
+          "VOT",
+          "#33a02c",
+          "FAN MARKER",
+          "#e31a1c",
+          "#999999"
+        ],
+        "circle-radius": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          3,
+          2.2,
+          8,
+          4,
+          12,
+          6
+        ],
+        "circle-stroke-color": "#ffffff",
+        "circle-stroke-width": 0.5
+      }
+    }
+  ]
+}

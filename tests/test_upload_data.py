@@ -59,6 +59,7 @@ def exit_message(call) -> str:
 # --- the extension allow-list ------------------------------------------
 check(".parquet" in PUBLISHABLE_SUFFIXES, "parquet is publishable")
 check(".pmtiles" in PUBLISHABLE_SUFFIXES, "pmtiles is publishable")
+check(".zip" in PUBLISHABLE_SUFFIXES, "the FAA source archives are publishable")
 check(".geojson" not in PUBLISHABLE_SUFFIXES, "geojson scratch never uploads")
 check(is_data_publishable(Path("a/roads.parquet")), "parquet passes")
 check(is_data_publishable(Path("a/roads.PARQUET")), "suffix case is ignored")

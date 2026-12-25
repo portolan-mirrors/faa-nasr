@@ -1,0 +1,292 @@
+name: Sync
+
+# Keeps the mirror on the FAA NASR cycle in effect.
+# See "How this mirror stays current" in README.md and the docstring of
+# tools/sync.py.
+#
+# probe:   the FAA's NASR index page, one cycle page and a one-byte GET of
+#          each of the four source files. On 27 days of 28 it ends here.
+# rebuild: when a new cycle takes effect (0901 UTC on its effective date), or
+#          the FAA replaces a file within the cycle. Builds the four
+#          collections, archives the files it replaces, and publishes
+#          archives and source copies first, then data, then metadata.
+# commit:  a separate job with contents: write and no cloud credentials
+#          commits the regenerated metadata, tools/upstream.json and
+#          tools/build_report.json.
+# report:  opens or comments on one issue when a run fails, including a probe
+#          that cannot read the FAA's pages as it expects.
+
+on:
+  schedule:
+    # Daily, after 0901 UTC: a new cycle is picked up the day it takes effect.
+    - cron: "23 10 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Rebuild every collection even if no file changed (publishes only if content changed)"
+        type: boolean
+        default: false
+      dry_run:
+        description: "Report what changed and stop before building"
+        type: boolean
+        default: false
+
+# One writer at a time: a sync never overlaps a metadata publish.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: write
+    outputs:
+      changed: ${{ steps.probe.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
+      - name: Probe the FAA subscription
+        id: probe
+        env:
+          FORCE: ${{ inputs.force }}
+        # The probe uses only the standard library.
+        run: |
+          args=(--probe-only)
+          if [ "$FORCE" = "true" ]; then args+=(--force); fi
+          python3 tools/sync.py "${args[@]}"
+
+      # GitHub disables a schedule after 60 days with no repository activity.
+      # A new cycle commits every 28 days, but a failing sync would not. Re-enabling the
+      # workflow through the API keeps the schedule alive without a commit.
+      # Both scheduled workflows; always(), so a probe that stops for review
+      # (exit 2) still keeps the schedules alive.
+      - name: Keep the schedules alive
+        if: always() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow enable sync.yml --repo "${{ github.repository }}"
+          gh workflow enable docs-check.yml --repo "${{ github.repository }}"
+
+  rebuild:
+    needs: probe
+    if: needs.probe.outputs.changed == 'probe'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      changed: ${{ steps.sync.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      # The build reads AIXM GML with GDAL's Python bindings, which come from
+      # the system (Ubuntu 24.04: GDAL 3.8.4 for Python 3.12). The venv sees
+      # them through --system-site-packages and goes first on PATH, so every
+      # later "python3" is this one.
+      - name: Install the build tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q python3-gdal python3-venv build-essential libsqlite3-dev zlib1g-dev
+          /usr/bin/python3 -m venv --system-site-packages "$RUNNER_TEMP/venv"
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/venv/bin/python" -m pip install -q -r requirements.txt -r requirements-build.txt uv 'rashid>=0.5.2,<0.6.0'
+          "$RUNNER_TEMP/venv/bin/uv" tool install --python 3.12 geoparquet-io==1.8.0
+          npm install --global stac-node-validator@2.0.0
+          # v2.82.0 has no tag upstream (the newest tag is 2.79.0); pin its commit.
+          git clone -q https://github.com/felt/tippecanoe /tmp/tippecanoe
+          git -C /tmp/tippecanoe checkout -q a888304b19cf1ed144341a8218a9421f47248d4e
+          grep -q '"v2.82.0"' /tmp/tippecanoe/version.hpp
+          make -C /tmp/tippecanoe -j4 tippecanoe && sudo cp /tmp/tippecanoe/tippecanoe /usr/local/bin/
+
+      # The thumbnail renderer. tools/sync.py keeps the previous images when
+      # the server is down or a render fails its blank check.
+      - name: Start chiitiler
+        continue-on-error: true
+        run: |
+          git clone -q https://github.com/Kanahiro/chiitiler /tmp/chiitiler
+          git -C /tmp/chiitiler checkout -q c584f55
+          cd /tmp/chiitiler && corepack pnpm install --frozen-lockfile
+          CHIITILER_PORT=13671 CHIITILER_PROCESSES=0 CHIITILER_CACHE_METHOD=none \
+            nohup npx tsx src/main.ts > /tmp/chiitiler.log 2>&1 &
+          for i in $(seq 60); do curl -sf localhost:13671/health && break; sleep 2; done
+
+      - name: Rebuild
+        id: sync
+        env:
+          FORCE: ${{ inputs.force }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          args=(--work "$RUNNER_TEMP/work")
+          if [ "$FORCE" = "true" ]; then args+=(--force); fi
+          if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
+          python3 tools/sync.py "${args[@]}"
+
+      # New data is checked locally before upload; a metadata-only change has
+      # no local build, so the documented queries read the published data.
+      - name: Gate the regenerated catalog
+        if: steps.sync.outputs.changed == 'true' || steps.sync.outputs.changed == 'metadata'
+        env:
+          CI_LIGHT: "1"
+          CHANGED: ${{ steps.sync.outputs.changed }}
+          COLLECTIONS: ${{ steps.sync.outputs.collections }}
+          # A claim pinned to an older commit is skipped in this gate (data or
+          # metadata sync), so the update is published; the weekly docs check
+          # then fails on it and opens an issue to re-measure it.
+          QUERY_PINNED_SKIP_OK: "1"
+        run: |
+          python3 tests/run_all.py
+          if [ "$CHANGED" = "true" ]; then
+            # The rebuilt collections are read from the local build.
+            LAYOUT_DATA_DIR="$RUNNER_TEMP/work/sync/publish" python3 tests/test_layout.py
+            QUERY_DATA_DIR="$RUNNER_TEMP/work/sync/publish" QUERY_LOCAL_COLLECTIONS="$COLLECTIONS" \
+              python3 tests/test_queries.py
+          else
+            python3 tests/test_queries.py
+          fi
+
+      # Saved before any upload, so a run that fails part-way still leaves the
+      # metadata it was publishing; commit it by hand before any retry
+      # (tools/sync.py stops when the bucket serves files git does not record).
+      - name: Save the metadata for the commit job and for recovery
+        if: steps.sync.outputs.changed == 'true' || steps.sync.outputs.changed == 'metadata'
+        uses: actions/upload-artifact@v4
+        with:
+          name: synced-metadata
+          path: |
+            catalog/
+            tools/upstream.json
+            tools/build_report.json
+
+      # A commit that landed on main during the rebuild would make the commit
+      # job's push fail after the upload, leaving the bucket ahead of git.
+      # Upload only from the tip of main; otherwise fail. A re-run of this run
+      # keeps the old commit and fails here again: start a new run on main.
+      - name: Check this commit is still the tip of main
+        if: steps.sync.outputs.changed == 'true' || steps.sync.outputs.changed == 'metadata'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          tip=$(gh api "repos/$REPO/commits/main" --jq .sha)
+          if [ "$tip" != "$GITHUB_SHA" ]; then
+            echo "::error::main moved to $tip during the sync (run is for $GITHUB_SHA); not uploading. Start a new Sync run on main (Run workflow); re-running this run keeps the old commit."
+            exit 1
+          fi
+
+      # The checked-in config publishes through data.source.coop with the
+      # maintainer's Source Cooperative login. CI writes the same objects
+      # through the bucket behind it, with the org-wide role.
+      - name: Point the publisher at the bucket behind Source Cooperative
+        if: steps.sync.outputs.changed == 'true' || steps.sync.outputs.changed == 'metadata'
+        run: |
+          sed -i 's#^write_prefix: .*#write_prefix: s3://us-west-2.opendata.source.coop/portolan-mirrors/faa-nasr#' catalog.publish.yaml
+          sed -i '/^profile:/d' catalog.publish.yaml
+
+      - name: Assume the Source Cooperative write role
+        if: steps.sync.outputs.changed == 'true' || steps.sync.outputs.changed == 'metadata'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::939788573396:role/source-coop-portolan-mirrors
+          role-session-name: ${{ github.event.repository.name }}-${{ github.run_id }}
+          aws-region: us-west-2
+
+      # Archives before the files they preserve are replaced, then the new
+      # data, then the metadata that points at it. Archives are create-only:
+      # an existing key passes only with the same bytes. Data uses --force: a
+      # rebuilt file can keep its size, and the uploader skips a multipart
+      # object of unchanged size.
+      - name: Upload archives, then data
+        if: steps.sync.outputs.changed == 'true'
+        run: |
+          python3 tools/upload_data.py --confirm --create-only --data-dir "$RUNNER_TEMP/work/stage-archive"
+          python3 tools/upload_data.py --confirm --force --data-dir "$RUNNER_TEMP/work/stage-data"
+
+      - name: Publish the metadata
+        if: steps.sync.outputs.changed == 'true' || steps.sync.outputs.changed == 'metadata'
+        run: python3 tools/publish.py --confirm
+
+
+  commit:
+    needs: rebuild
+    if: needs.rebuild.outputs.changed == 'true' || needs.rebuild.outputs.changed == 'metadata'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0  # the push loop may rebase onto a newer main
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: synced-metadata
+
+      - name: Commit the synced metadata
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog tools/upstream.json tools/build_report.json
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          cycle=$(python3 -c 'import json; print(json.load(open("tools/upstream.json"))["cycle"])')
+          git commit -m "chore(sync): record FAA NASR cycle $cycle as of $(date -u +%F)"
+          # A commit that reached main after the upload check: rebase onto it
+          # (the sync touches only generated files, so a conflict is real and
+          # fails the job, which opens the issue).
+          pushed=false
+          for i in 1 2 3; do
+            if git push origin HEAD:main; then pushed=true; break; fi
+            git fetch origin main && git rebase origin/main || exit 1
+          done
+          [ "$pushed" = true ] || exit 1
+
+      # A push with GITHUB_TOKEN starts no push-triggered workflow, and a
+      # commit rebased under the sync commit had its own publish run skipped
+      # (main had moved on). Publish main explicitly: publish.py uploads only
+      # what differs, so this is a no-op when the sync already published it.
+      - name: Publish main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run publish.yml --ref main --repo "${{ github.repository }}"
+
+  report:
+    needs: [probe, rebuild, commit]
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update the sync failure issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Sync failed"
+          n=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$title\"" --json number,title \
+                --jq "[.[] | select(.title == \"$title\")][0].number // empty")
+          body="The sync run failed: $RUN. A probe that exits 2 means the FAA's NASR pages no longer read as tools/sync.py expects (no cycle in effect, a source link missing or duplicated, or the cycle went backwards); a person looks. See tools/sync.py."
+          if [ -n "$n" ]; then gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body "$body"
+          else gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"; fi

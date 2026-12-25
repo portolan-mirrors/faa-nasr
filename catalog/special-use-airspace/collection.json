@@ -1,0 +1,460 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/table/v1.2.0/schema.json",
+    "https://stac-extensions.github.io/web-map-links/v1.3.0/schema.json"
+  ],
+  "id": "special-use-airspace",
+  "title": "Special use airspace (restricted, prohibited, warning, alert, MOA, NSA)",
+  "description": "Restricted, prohibited, warning and alert areas, military operations areas and national security areas from the FAA's Special Activity Airspace subscriber files (AIXM 5.0) in the 28-day [NASR subscription](https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/2026-12-24), cycle effective 2026-12-24. One row per airspace volume, with its vertical limits, its role in the airspace's shape (`BASE`, `UNION`, `SUBTR`), its schedule and its legal definition. GeoParquet with PMTiles. Read the [agent guide](AGENTS.md) for how volumes combine. Not for navigation. This is a copy of one 28-day cycle for analysis and mapping; it has no NOTAMs and no temporary flight restrictions. Pilots and drone operators use current FAA charts, NOTAMs and the FAA's own tools.",
+  "license": "other",
+  "keywords": [
+    "aviation",
+    "airspace",
+    "FAA",
+    "NASR",
+    "AIRAC",
+    "aeronautical data",
+    "United States",
+    "special use airspace",
+    "SUA",
+    "restricted area",
+    "prohibited area",
+    "military operations area",
+    "MOA",
+    "warning area",
+    "AIXM"
+  ],
+  "providers": [
+    {
+      "name": "U.S. Federal Aviation Administration, Aeronautical Information Services",
+      "description": "Publishes the National Airspace System Resources (NASR) subscription every 28 days on the AIRAC cycle.",
+      "roles": [
+        "producer",
+        "licensor"
+      ],
+      "url": "https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/"
+    },
+    {
+      "name": "Portolan Mirrors",
+      "description": "Converts one NASR cycle's class airspace shapefile, special use airspace AIXM files and navaid and fix CSVs to GeoParquet and PMTiles, writes the documentation, styles and thumbnails, copies the source files, and hosts the mirror on Source Cooperative.",
+      "roles": [
+        "processor",
+        "host"
+      ],
+      "url": "https://github.com/portolan-mirrors/faa-nasr",
+      "email": "nissim@radiant.earth"
+    }
+  ],
+  "attribution": "U.S. Federal Aviation Administration, Aeronautical Information Services",
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -161.818753,
+          10.5,
+          148.162778,
+          82.0
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2026-12-24T09:01:00Z",
+          "2027-01-21T09:01:00Z"
+        ]
+      ]
+    }
+  },
+  "updated": "2026-12-25T14:17:31Z",
+  "nasr:cycle": "2026-12-24",
+  "nasr:source_last_modified": "Wed, 25 Nov 2026 06:42:38 GMT",
+  "assets": {
+    "data": {
+      "href": "./special-use-airspace.parquet",
+      "type": "application/vnd.apache.parquet",
+      "title": "Special use airspace (restricted, prohibited, warning, alert, MOA, NSA), GeoParquet",
+      "description": "Every record of the source for this cycle, rows in Hilbert order, with a bbox covering column. See the agent guide.",
+      "roles": [
+        "data"
+      ],
+      "file:size": 708485,
+      "file:checksum": "1220ee8b8f9d9f090c279c31893ffc75c57920072e459937f0ac886b1f6f74aca4b7",
+      "table:primary_geometry": "geometry",
+      "table:row_count": 1535
+    },
+    "pmtiles": {
+      "href": "./special-use-airspace.pmtiles",
+      "type": "application/vnd.pmtiles",
+      "title": "Special use airspace (restricted, prohibited, warning, alert, MOA, NSA), PMTiles (layer: special-use-airspace)",
+      "description": "Vector tiles, zoom 0 to 12, for the styles. Carries `designator`, `name`, `sua_type`, `operation`, `upper_limit`, `upper_limit_uom`, `upper_limit_reference`, `lower_limit`, `lower_limit_uom`, `lower_limit_reference`, `lower_ft`, `working_hours`. No feature is dropped at any zoom.",
+      "roles": [
+        "visual"
+      ],
+      "file:size": 15487801,
+      "file:checksum": "1220bc786e0bf8ea01cb6339f463487d5e2e03a0aa55b3428984d879603b7b728022",
+      "pmtiles:layers": [
+        "special-use-airspace"
+      ]
+    },
+    "style-sua-type": {
+      "href": "./styles/sua-type.json",
+      "type": "application/vnd.mapbox.style+json",
+      "title": "Special use airspace by type",
+      "description": "Special use airspace type (`sua_type`): prohibited, restricted, warning and alert areas, military operations areas and national security areas, prohibited and restricted drawn on top. Volumes with `operation` `SUBTR` are cut out of their airspace, so they are not drawn.",
+      "roles": [
+        "style",
+        "default"
+      ],
+      "file:size": 2953,
+      "file:checksum": "12203ee7f33973746397d35c289b38f9bae4f13e572fdcf3676ed5b6ee83df898278"
+    },
+    "style-floor": {
+      "href": "./styles/floor.json",
+      "type": "application/vnd.mapbox.style+json",
+      "title": "Special use airspace by floor altitude",
+      "description": "The floor of each volume: from the surface (`GND`, or 0), 1 to 4,999 ft, 5,000 to 17,999 ft, and 18,000 ft or flight level 180 and above, by the number in `lower_ft` whatever its datum (`lower_limit_reference`); grey where the floor is not a number. `SUBTR` volumes are not drawn.",
+      "roles": [
+        "style"
+      ],
+      "file:size": 3650,
+      "file:checksum": "1220bf33814f96d83ae6188afc6ed0756a0708229c2d31f22e60b0f312bcc0e1f674"
+    },
+    "thumbnail": {
+      "href": "./thumbnail.png",
+      "type": "image/png",
+      "title": "Special use airspace (restricted, prohibited, warning, alert, MOA, NSA): default style over a light basemap",
+      "description": "Rendered by tools/thumbnail.py from the PMTiles over the contiguous United States, drawn over the Esri World Light Gray Base basemap: Esri, HERE, Garmin, (c) OpenStreetMap contributors, and the GIS user community (Esri's terms).",
+      "roles": [
+        "thumbnail"
+      ],
+      "file:size": 269746,
+      "file:checksum": "1220bfd782a3911923fa99e57a5ed47c47743acb29af96bd72102ac991fb196a1472"
+    },
+    "source": {
+      "href": "./sources/2026-12-24/aixm5.0.zip",
+      "type": "application/zip",
+      "title": "FAA Special Activity Airspace (SAA) subscriber files, AIXM 5.0, cycle 2026-12-24 (this cycle)",
+      "description": "A byte-for-byte copy of [aixm5.0.zip](https://nfdc.faa.gov/webContent/28DaySub/2026-12-24/aixm5.0.zip) from nfdc.faa.gov (Last-Modified Wed, 25 Nov 2026 06:42:38 GMT), the file this collection was converted from. Copied because nfdc.faa.gov sends no CORS headers, so a browser cannot read the original.",
+      "roles": [
+        "source"
+      ],
+      "file:size": 4949486,
+      "file:checksum": "122014c2ce2c8fd1e08450e5e8dfb4cd7f0cc3b4702b1c11898ee72d7fbf17e821d9"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "FAA NASR airspace, navaids and fixes"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "FAA NASR airspace, navaids and fixes"
+    },
+    {
+      "rel": "self",
+      "href": "https://data.source.coop/portolan-mirrors/faa-nasr/special-use-airspace/collection.json",
+      "type": "application/json",
+      "title": "Special use airspace (restricted, prohibited, warning, alert, MOA, NSA)"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "Collection README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Collection agent guide"
+    },
+    {
+      "rel": "via",
+      "href": "https://www.faa.gov/air_traffic/flight_info/aeronav/aero_data/NASR_Subscription/2026-12-24",
+      "type": "text/html",
+      "title": "FAA 28-day NASR subscription, cycle effective 2026-12-24 (original source)"
+    },
+    {
+      "rel": "license",
+      "href": "https://www.usa.gov/government-copyright",
+      "type": "text/html",
+      "title": "U.S. government works are not subject to copyright in the United States (17 U.S.C. 105)"
+    },
+    {
+      "rel": "pmtiles",
+      "href": "./special-use-airspace.pmtiles",
+      "type": "application/vnd.pmtiles",
+      "title": "Special use airspace (restricted, prohibited, warning, alert, MOA, NSA), PMTiles (layer: special-use-airspace)",
+      "pmtiles:layers": [
+        "special-use-airspace"
+      ]
+    },
+    {
+      "rel": "alternate",
+      "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/faa-nasr/special-use-airspace/collection.json",
+      "type": "text/html",
+      "title": "Special use airspace (restricted, prohibited, warning, alert, MOA, NSA) in the Portolan data browser"
+    },
+    {
+      "rel": "vcs",
+      "href": "https://github.com/portolan-mirrors/faa-nasr",
+      "type": "text/html",
+      "title": "Source repository"
+    },
+    {
+      "rel": "issues",
+      "href": "https://github.com/portolan-mirrors/faa-nasr/issues",
+      "type": "text/html",
+      "title": "Issue tracker"
+    },
+    {
+      "rel": "about",
+      "href": "https://source.coop/portolan-mirrors/faa-nasr",
+      "type": "text/html",
+      "title": "Hosting page on Source Cooperative"
+    }
+  ],
+  "table:columns": [
+    {
+      "name": "source_file",
+      "type": "string",
+      "description": "Added by this mirror. The XML file in `Saa_Sub_File.zip` the row comes from, one per airspace. (One file, R-4812's, also carries copies of the two airspaces it takes shapes from; each is kept once, from its own file.)"
+    },
+    {
+      "name": "airspace_id",
+      "type": "string",
+      "description": "The Airspace feature's `gml:identifier` (codeSpace http://www.faa.gov/nasr), a UUID. Rows of one airspace share it."
+    },
+    {
+      "name": "designator",
+      "type": "string",
+      "description": "Source `designator`, such as `R2508`."
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "description": "Source `name`, such as `R-2508 CHINA LAKE, CA`."
+    },
+    {
+      "name": "sua_type",
+      "type": "string",
+      "description": "Source `suaType` (SUA extension), \"The SUA Type\" [SAA IRD]. Values: `RA` restricted area, `PA` prohibited area, `WA` warning area, `AA` alert area, `MOA` military operations area, `NSA` national security area (the source file names spell these out, for example `R-`, `P-`, `W-`, `A-`, `... MOA`, `... NSA`)."
+    },
+    {
+      "name": "saa_type",
+      "type": "string",
+      "description": "Source `saaType` (SAA extension): `SUA` on every row."
+    },
+    {
+      "name": "administrative_area",
+      "type": "string",
+      "description": "Source `administrativeArea`, the state or area, such as `CALIFORNIA` or `OFFSHORE GULF` [SAA IRD code list]."
+    },
+    {
+      "name": "city",
+      "type": "string",
+      "description": "Source `city`, \"The city the SAA is located\" [SAA IRD]; often null."
+    },
+    {
+      "name": "sequence_number",
+      "type": "int32",
+      "description": "Source time-slice `sequenceNumber`, the AIXM version of the feature."
+    },
+    {
+      "name": "component_index",
+      "type": "int32",
+      "description": "Added by this mirror. The component's 0-based position among the airspace's geometry components, in document order."
+    },
+    {
+      "name": "component_count",
+      "type": "int32",
+      "description": "Added by this mirror. How many geometry components (rows) the airspace has."
+    },
+    {
+      "name": "operation",
+      "type": "string",
+      "description": "Source `operation`: \"A code indicating how the component participates in the aggregation, such as addition, subtraction or intersection\" [SAA IRD]: `BASE`, `UNION`, `SUBTR`. A `SUBTR` volume is cut out of the airspace; it is not airspace of this type itself."
+    },
+    {
+      "name": "operation_sequence",
+      "type": "int32",
+      "description": "Source `operationSequence`: \"A number indicating the order of the component in the aggregation\" [SAA IRD]."
+    },
+    {
+      "name": "upper_limit",
+      "type": "string",
+      "description": "Source `upperLimit` of the AirspaceVolume, as text: a number, or a word such as `GND` or `UNL`. [SAA IRD]: \"The vertical position of the airspace ceiling.\""
+    },
+    {
+      "name": "upper_limit_uom",
+      "type": "string",
+      "description": "The `uom` of `upperLimit`: `FT`, `FL` (flight level) or `OTHER`."
+    },
+    {
+      "name": "upper_limit_reference",
+      "type": "string",
+      "description": "Source `upperLimitReference`: \"The reference surface used for the value of the upper limit. For example, Mean Sea Level, Ground, standard pressure, etc.\" [SAA IRD]: `MSL`, `SFC`, `STD`, `OTHER`."
+    },
+    {
+      "name": "upper_limit_note",
+      "type": "string",
+      "description": "The `INCLUSIVE` or `EXCLUSIVE` annotation on `upperLimit` [SAA IRD]: whether the ceiling itself belongs to the airspace."
+    },
+    {
+      "name": "upper_ft",
+      "type": "float64",
+      "description": "Added by this mirror. `upper_limit` as a number of feet: `FT` as is, `FL` times 100. Null for `UNL` and other words. Its datum is `upper_limit_reference`."
+    },
+    {
+      "name": "lower_limit",
+      "type": "string",
+      "description": "Source `lowerLimit` of the AirspaceVolume, as text: a number, or a word such as `GND` or `UNL`. [SAA IRD]: \"The vertical position of the airspace floor.\""
+    },
+    {
+      "name": "lower_limit_uom",
+      "type": "string",
+      "description": "The `uom` of `lowerLimit`: `FT` or `FL`."
+    },
+    {
+      "name": "lower_limit_reference",
+      "type": "string",
+      "description": "Source `lowerLimitReference`, as for the upper limit: `MSL`, `SFC`, `STD`."
+    },
+    {
+      "name": "lower_limit_note",
+      "type": "string",
+      "description": "The `INCLUSIVE` or `EXCLUSIVE` annotation on `lowerLimit` [SAA IRD]."
+    },
+    {
+      "name": "lower_ft",
+      "type": "float64",
+      "description": "Added by this mirror. `lower_limit` as a number of feet, as `upper_ft`. Null for `GND` (the surface)."
+    },
+    {
+      "name": "minimum_limit",
+      "type": "string",
+      "description": "Source `minimumLimit`: \"When specified, the minimum limit overrides the lower limit, in those parts of the airspace where the lower limit is situated below the minimum limit\" [SAA IRD]. Usually null."
+    },
+    {
+      "name": "minimum_limit_uom",
+      "type": "string",
+      "description": "The `uom` of `minimumLimit`."
+    },
+    {
+      "name": "minimum_limit_reference",
+      "type": "string",
+      "description": "Source `minimumLimitReference`."
+    },
+    {
+      "name": "minimum_limit_note",
+      "type": "string",
+      "description": "The `INCLUSIVE` or `EXCLUSIVE` annotation on `minimumLimit`."
+    },
+    {
+      "name": "maximum_limit",
+      "type": "string",
+      "description": "Source `maximumLimit`: \"When specified, the maximum limit overrides the upper limit, in those parts of the airspace where the upper limit is situated below the maximum limit\" [SAA IRD]. Usually null."
+    },
+    {
+      "name": "maximum_limit_uom",
+      "type": "string",
+      "description": "The `uom` of `maximumLimit`."
+    },
+    {
+      "name": "maximum_limit_reference",
+      "type": "string",
+      "description": "Source `maximumLimitReference`."
+    },
+    {
+      "name": "horizontal_projection_from",
+      "type": "string",
+      "description": "Added by this mirror. Set where the volume has no shape of its own and names another airspace in the same file (AirspaceVolumeDependency `HORZ_PROJECTION`): the designator of that airspace, whose shape the row takes."
+    },
+    {
+      "name": "conditional_exclusion",
+      "type": "string",
+      "description": "Source `conditionalExclusion`: \"If there is a conditional exclusion associated with this SAA\" [SAA IRD], `YES` or `NO`."
+    },
+    {
+      "name": "conditional_exclusion_note",
+      "type": "string",
+      "description": "The annotation that \"will describe the exclusion\" [SAA IRD]."
+    },
+    {
+      "name": "legal_definition_type",
+      "type": "string",
+      "description": "Source `legalDefinitionType`: \"Whether the legal definition is generated from the data by a system, or entered by a person\" [SAA IRD], `GENERATED` or `HUMAN`."
+    },
+    {
+      "name": "legal_definition",
+      "type": "string",
+      "description": "The legal definition, the note on the Airspace for `legalDefinitionType` [SAA IRD]: the boundary in words, such as \"Beginning at lat. 37°12'00\"N ...\"."
+    },
+    {
+      "name": "activity",
+      "type": "list<string>",
+      "description": "Source `activity` of the airspace's usage: \"The primary situation or reason on the ground or in the air, which may have an impact on air traffic\" [SAA IRD], such as `MILOPS`."
+    },
+    {
+      "name": "status_activation",
+      "type": "list<string>",
+      "description": "Source `statusActivation`: \"The activation status of the airspace block\" [SAA IRD], such as `AVBL_FOR_ACTIVATION` or `ACTIVE`."
+    },
+    {
+      "name": "traffic_allowed",
+      "type": "list<string>",
+      "description": "Source `trafficAllowed`: \"The specific users in terms of civil or military allowed to use the designated airspace when active\" [SAA IRD]."
+    },
+    {
+      "name": "working_hours",
+      "type": "list<string>",
+      "description": "Source `workingHours` of the usage timetables: `H24`, `TIMSH` (by timesheet, see `usage`) or `NOTAM`. [SAA IRD]: with no timesheets, `NOTAM` means \"other times by NOTAM\"; with timesheets, \"the specified times are by NOTAM\"."
+    },
+    {
+      "name": "daylight_savings",
+      "type": "string",
+      "description": "Source `daylightSavings` (usage extension), `YES` or `NO`."
+    },
+    {
+      "name": "valid_from",
+      "type": "datetime",
+      "description": "Source `validTime` begin of the Airspace time slice; [SAA IRD]: \"The start time for an Airspace BASELINE timeslice must be 09:01\"."
+    },
+    {
+      "name": "usage",
+      "type": "json",
+      "description": "Added by this mirror. Every AirspaceLayerUsage of the airspace as JSON, element for element: levels, timetables and timesheets (`day`, `dayTil`, `startTime`, `endTime`, `timeReference`, `timeOffset`, events). [SAA IRD]: \"If timeReference is not present, the time is in local time.\""
+    },
+    {
+      "name": "eff_date",
+      "type": "date",
+      "description": "The 28-day NASR cycle's effective date. Added by this mirror; the files carry the AIXM valid times instead. It is the same on every row of a version; the archived versions keep their own."
+    },
+    {
+      "name": "geometry_repaired",
+      "type": "boolean",
+      "description": "Added by this mirror. True where a ring was not closed in the source (closed by repeating its first point) or the shape was invalid (repaired with ST_MakeValid)."
+    },
+    {
+      "name": "geometry",
+      "type": "binary",
+      "description": "The volume's horizontal projection, a Polygon or MultiPolygon in OGC:CRS84 as the files' srsName states. Arcs and circles are turned into vertices by GDAL's GML reader."
+    },
+    {
+      "name": "bbox",
+      "type": "struct",
+      "description": "Added by this mirror. The feature's bounding box (GeoParquet 1.1 covering), for fast spatial filters."
+    }
+  ],
+  "table:row_count": 1535
+}

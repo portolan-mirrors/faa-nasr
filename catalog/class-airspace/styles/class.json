@@ -1,0 +1,113 @@
+{
+  "version": 8,
+  "name": "Class airspace by class",
+  "metadata": {
+    "portolan:collection": "class-airspace",
+    "description": "Airspace class (`class`), in the colours of FAA sectional charts as the [Aeronautical Chart User's Guide](https://www.faa.gov/air_traffic/flight_info/aeronav/digital_products/aero_guide/) describes them: blue for Class B and D, magenta for Class C and E; D and E are lighter here so the four read apart. Class B is drawn on top."
+  },
+  "sources": {
+    "class-airspace": {
+      "type": "vector",
+      "url": "pmtiles://../class-airspace.pmtiles",
+      "attribution": "U.S. Federal Aviation Administration, Aeronautical Information Services"
+    }
+  },
+  "layers": [
+    {
+      "id": "class-airspace-fill",
+      "type": "fill",
+      "source": "class-airspace",
+      "source-layer": "class-airspace",
+      "paint": {
+        "fill-color": [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          "B",
+          "#1f5fbf",
+          "C",
+          "#b0287e",
+          "D",
+          "#6fa8e8",
+          "E",
+          "#d68fc4",
+          "#999999"
+        ],
+        "fill-opacity": 0.22
+      },
+      "layout": {
+        "fill-sort-key": [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          "B",
+          4,
+          "C",
+          3,
+          "D",
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "id": "class-airspace-outline",
+      "type": "line",
+      "source": "class-airspace",
+      "source-layer": "class-airspace",
+      "paint": {
+        "line-color": [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          "B",
+          "#1f5fbf",
+          "C",
+          "#b0287e",
+          "D",
+          "#6fa8e8",
+          "E",
+          "#d68fc4",
+          "#999999"
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          3,
+          0.4,
+          8,
+          1.2,
+          12,
+          2
+        ]
+      },
+      "layout": {
+        "line-sort-key": [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          "B",
+          4,
+          "C",
+          3,
+          "D",
+          2,
+          1
+        ]
+      }
+    }
+  ]
+}

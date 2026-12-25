@@ -77,6 +77,15 @@ for path in documents:
         href = link.get("href", "")
         if not href or is_remote(href):
             continue
+        # A rel:pmtiles link to the same .pmtiles href as the document's PMTiles
+        # asset lives in object storage, so CI_LIGHT exempts it the same way.
+        # Any other link, or a mismatched href, is still checked.
+        pm_assets = {a.get("href") for a in (doc.get("assets") or {}).values()
+                     if a.get("type") == "application/vnd.pmtiles"}
+        if (link.get("rel") == "pmtiles" and href.endswith(".pmtiles")
+                and href in pm_assets and is_unpublished_data(href)):
+            skipped += 1
+            continue
         checked += 1
         if not (path.parent / href).resolve().exists():
             errors.append(

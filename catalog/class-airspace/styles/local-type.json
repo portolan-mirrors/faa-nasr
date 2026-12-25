@@ -1,0 +1,133 @@
+{
+  "version": 8,
+  "name": "Class airspace by local type",
+  "metadata": {
+    "portolan:collection": "class-airspace",
+    "description": "The FAA's `local_type`, which splits Class E into E2 to E7; see the column description for what the subscription says about each."
+  },
+  "sources": {
+    "class-airspace": {
+      "type": "vector",
+      "url": "pmtiles://../class-airspace.pmtiles",
+      "attribution": "U.S. Federal Aviation Administration, Aeronautical Information Services"
+    }
+  },
+  "layers": [
+    {
+      "id": "class-airspace-fill",
+      "type": "fill",
+      "source": "class-airspace",
+      "source-layer": "class-airspace",
+      "paint": {
+        "fill-color": [
+          "match",
+          [
+            "get",
+            "local_type"
+          ],
+          "CLASS_B",
+          "#1f5fbf",
+          "CLASS_C",
+          "#b0287e",
+          "CLASS_D",
+          "#6fa8e8",
+          "CLASS_E2",
+          "#7b3294",
+          "CLASS_E3",
+          "#c2a5cf",
+          "CLASS_E4",
+          "#e7d4e8",
+          "CLASS_E5",
+          "#f4c6df",
+          "CLASS_E6",
+          "#a6dba0",
+          "CLASS_E7",
+          "#5aae61",
+          "#999999"
+        ],
+        "fill-opacity": 0.22
+      },
+      "layout": {
+        "fill-sort-key": [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          "B",
+          4,
+          "C",
+          3,
+          "D",
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "id": "class-airspace-outline",
+      "type": "line",
+      "source": "class-airspace",
+      "source-layer": "class-airspace",
+      "paint": {
+        "line-color": [
+          "match",
+          [
+            "get",
+            "local_type"
+          ],
+          "CLASS_B",
+          "#1f5fbf",
+          "CLASS_C",
+          "#b0287e",
+          "CLASS_D",
+          "#6fa8e8",
+          "CLASS_E2",
+          "#7b3294",
+          "CLASS_E3",
+          "#c2a5cf",
+          "CLASS_E4",
+          "#e7d4e8",
+          "CLASS_E5",
+          "#f4c6df",
+          "CLASS_E6",
+          "#a6dba0",
+          "CLASS_E7",
+          "#5aae61",
+          "#999999"
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          3,
+          0.4,
+          8,
+          1.2,
+          12,
+          2
+        ]
+      },
+      "layout": {
+        "line-sort-key": [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          "B",
+          4,
+          "C",
+          3,
+          "D",
+          2,
+          1
+        ]
+      }
+    }
+  ]
+}

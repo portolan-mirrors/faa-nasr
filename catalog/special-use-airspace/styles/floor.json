@@ -1,0 +1,181 @@
+{
+  "version": 8,
+  "name": "Special use airspace by floor",
+  "metadata": {
+    "portolan:collection": "special-use-airspace",
+    "description": "The floor of each volume: from the surface (`GND`, or 0), 1 to 4,999 ft, 5,000 to 17,999 ft, and 18,000 ft or flight level 180 and above, by the number in `lower_ft` whatever its datum (`lower_limit_reference`); grey where the floor is not a number. `SUBTR` volumes are not drawn."
+  },
+  "sources": {
+    "special-use-airspace": {
+      "type": "vector",
+      "url": "pmtiles://../special-use-airspace.pmtiles",
+      "attribution": "U.S. Federal Aviation Administration, Aeronautical Information Services"
+    }
+  },
+  "layers": [
+    {
+      "id": "special-use-airspace-fill",
+      "type": "fill",
+      "source": "special-use-airspace",
+      "source-layer": "special-use-airspace",
+      "paint": {
+        "fill-color": [
+          "step",
+          [
+            "case",
+            [
+              "==",
+              [
+                "get",
+                "lower_limit"
+              ],
+              "GND"
+            ],
+            0,
+            [
+              "coalesce",
+              [
+                "get",
+                "lower_ft"
+              ],
+              -1
+            ]
+          ],
+          "#bdbdbd",
+          0,
+          "#d7301f",
+          1,
+          "#fc8d59",
+          5000,
+          "#fdcc8a",
+          18000,
+          "#c6dbef"
+        ],
+        "fill-opacity": 0.25
+      },
+      "layout": {
+        "fill-sort-key": [
+          "*",
+          -1,
+          [
+            "case",
+            [
+              "==",
+              [
+                "get",
+                "lower_limit"
+              ],
+              "GND"
+            ],
+            0,
+            [
+              "coalesce",
+              [
+                "get",
+                "lower_ft"
+              ],
+              -1
+            ]
+          ]
+        ]
+      },
+      "filter": [
+        "!=",
+        [
+          "get",
+          "operation"
+        ],
+        "SUBTR"
+      ]
+    },
+    {
+      "id": "special-use-airspace-outline",
+      "type": "line",
+      "source": "special-use-airspace",
+      "source-layer": "special-use-airspace",
+      "paint": {
+        "line-color": [
+          "step",
+          [
+            "case",
+            [
+              "==",
+              [
+                "get",
+                "lower_limit"
+              ],
+              "GND"
+            ],
+            0,
+            [
+              "coalesce",
+              [
+                "get",
+                "lower_ft"
+              ],
+              -1
+            ]
+          ],
+          "#bdbdbd",
+          0,
+          "#d7301f",
+          1,
+          "#fc8d59",
+          5000,
+          "#fdcc8a",
+          18000,
+          "#c6dbef"
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          3,
+          0.4,
+          8,
+          1.2,
+          12,
+          2
+        ]
+      },
+      "layout": {
+        "line-sort-key": [
+          "*",
+          -1,
+          [
+            "case",
+            [
+              "==",
+              [
+                "get",
+                "lower_limit"
+              ],
+              "GND"
+            ],
+            0,
+            [
+              "coalesce",
+              [
+                "get",
+                "lower_ft"
+              ],
+              -1
+            ]
+          ]
+        ]
+      },
+      "filter": [
+        "!=",
+        [
+          "get",
+          "operation"
+        ],
+        "SUBTR"
+      ]
+    }
+  ]
+}

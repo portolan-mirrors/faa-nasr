@@ -1,0 +1,5 @@
+# The build (tools/build_data.py, tools/saa.py) on top of requirements.txt.
+# GDAL comes from the system (apt python3-gdal), so the build venv is made
+# with --system-site-packages on the system Python 3.12.
+lxml==6.2.1
+numpy==2.5.5

@@ -1,0 +1,93 @@
+{
+  "version": 8,
+  "name": "Compulsory reporting points",
+  "metadata": {
+    "portolan:collection": "fixes",
+    "description": "Compulsory reporting points (`compulsory`): low, high, or both, drawn larger; every other fix small and grey."
+  },
+  "sources": {
+    "fixes": {
+      "type": "vector",
+      "url": "pmtiles://../fixes.pmtiles",
+      "attribution": "U.S. Federal Aviation Administration, Aeronautical Information Services"
+    }
+  },
+  "layers": [
+    {
+      "id": "fixes-points",
+      "type": "circle",
+      "source": "fixes",
+      "source-layer": "fixes",
+      "paint": {
+        "circle-color": [
+          "match",
+          [
+            "get",
+            "compulsory"
+          ],
+          "LOW",
+          "#1f78b4",
+          "HIGH",
+          "#e31a1c",
+          "LOW/HIGH",
+          "#6a3d9a",
+          "#bdbdbd"
+        ],
+        "circle-radius": [
+          "case",
+          [
+            "has",
+            "compulsory"
+          ],
+          [
+            "*",
+            1.8,
+            [
+              "interpolate",
+              [
+                "linear"
+              ],
+              [
+                "zoom"
+              ],
+              3,
+              0.9,
+              8,
+              2.5,
+              12,
+              4.5
+            ]
+          ],
+          [
+            "interpolate",
+            [
+              "linear"
+            ],
+            [
+              "zoom"
+            ],
+            3,
+            0.9,
+            8,
+            2.5,
+            12,
+            4.5
+          ]
+        ],
+        "circle-stroke-color": "#ffffff",
+        "circle-stroke-width": 0.5
+      },
+      "layout": {
+        "circle-sort-key": [
+          "case",
+          [
+            "has",
+            "compulsory"
+          ],
+          1,
+          0
+        ]
+      }
+    }
+  ]
+}
