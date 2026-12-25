@@ -52,4 +52,4 @@ WHERE f.fix_id = 'BURNI';
   the tiles.
 
 <!-- claim-check: SELECT * FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/fixes/fixes.parquet') WHERE compulsory NOT IN ('HIGH', 'LOW', 'LOW/HIGH') -->
-<!-- claim-check: SELECT 1 WHERE (SELECT count(*) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/fixes/fixes.parquet') WHERE abs(ST_Y(geometry)) > 85.05112878) = 0 -->
+<!-- claim-check: SELECT 1 WHERE (SELECT count(*) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/fixes/fixes.parquet') WHERE abs(bbox.ymin) > 85.05112878) = 0 /* drift */ -->

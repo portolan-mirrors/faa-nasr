@@ -71,9 +71,9 @@ more above the surface". The subscription does not define E3, E6 or E7. Measured
 most E5 floors are `700` or `1200` `SFC`, and some are in feet MSL; most E2
 rows start at the surface (`0` `SFC`), and a few do not. Read the floor of each row; do not infer it from the subtype.
 
-<!-- claim-check: SELECT 1 WHERE (SELECT avg(CASE WHEN lower_val = '0' AND lower_code = 'SFC' THEN 1 ELSE 0 END) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/class-airspace/class-airspace.parquet') WHERE local_type = 'CLASS_E2') NOT BETWEEN 0.5 AND 0.999 -->
-<!-- claim-check: SELECT 1 WHERE (SELECT avg(CASE WHEN lower_val IN ('700', '1200') AND lower_code = 'SFC' THEN 1 ELSE 0 END) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/class-airspace/class-airspace.parquet') WHERE local_type = 'CLASS_E5') <= 0.5 OR (SELECT count(*) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/class-airspace/class-airspace.parquet') WHERE local_type = 'CLASS_E5' AND lower_code = 'MSL') = 0 -->
-<!-- claim-check: SELECT 1 WHERE (SELECT avg(CASE WHEN upper_val = '-9998' THEN 1 ELSE 0 END) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/class-airspace/class-airspace.parquet') WHERE class = 'E') <= 0.9 -->
+<!-- claim-check: SELECT 1 WHERE (SELECT avg(CASE WHEN lower_val = '0' AND lower_code = 'SFC' THEN 1 ELSE 0 END) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/class-airspace/class-airspace.parquet') WHERE local_type = 'CLASS_E2') NOT BETWEEN 0.5 AND 0.999 /* drift */ -->
+<!-- claim-check: SELECT 1 WHERE (SELECT avg(CASE WHEN lower_val IN ('700', '1200') AND lower_code = 'SFC' THEN 1 ELSE 0 END) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/class-airspace/class-airspace.parquet') WHERE local_type = 'CLASS_E5') <= 0.5 OR (SELECT count(*) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/class-airspace/class-airspace.parquet') WHERE local_type = 'CLASS_E5' AND lower_code = 'MSL') = 0 /* drift */ -->
+<!-- claim-check: SELECT 1 WHERE (SELECT avg(CASE WHEN upper_val = '-9998' THEN 1 ELSE 0 END) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/class-airspace/class-airspace.parquet') WHERE class = 'E') <= 0.9 /* drift */ -->
 
 ## Other traps
 
@@ -93,5 +93,5 @@ rows start at the surface (`0` `SFC`), and a few do not. Read the floor of each 
   difference; it converts the NASR file only.
 
 <!-- claim-check: SELECT * FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/class-airspace/class-airspace.parquet') WHERE mil_code NOT IN ('CIV', 'CIVIL') -->
-<!-- claim-check: SELECT 1 WHERE (SELECT count(*) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/class-airspace/class-airspace.parquet')) >= 6051 -->
-<!-- claim-check: SELECT 1 WHERE (SELECT min(ST_YMin(geometry)) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/class-airspace/class-airspace.parquet')) > -14 -->
+<!-- claim-check: SELECT 1 WHERE (SELECT count(*) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/class-airspace/class-airspace.parquet')) >= 6051 /* pinned: 2026-12-24 */ -->
+<!-- claim-check: SELECT 1 WHERE (SELECT min(bbox.ymin) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/class-airspace/class-airspace.parquet')) > -14 /* drift */ -->

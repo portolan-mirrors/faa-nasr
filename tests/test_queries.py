@@ -13,6 +13,10 @@ With QUERY_LOCAL_COLLECTIONS (comma-separated ids) as well, only those
 collections are read locally and the rest from the bucket: the sync job's
 partial rebuilds set it.
 
+A claim check may carry /* pinned: <cycle> */ (true of one cycle: checked
+only against data from it) or /* drift */ (a statistic a new cycle may change:
+a failure warns in the sync gate, QUERY_PINNED_SKIP_OK=1, and fails elsewhere).
+
 Marker before a fence, on its own line:
     <!-- query: no-rows -->   the query may return no rows
 Some docs also make claims of the form "this returns 0"; a block whose
@@ -35,6 +39,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = "https://data.source.coop/portolan-mirrors/faa-nasr/"
 FENCE = re.compile(r"```sql\n(.*?)```", re.S)
 CLAIM = re.compile(r"<!--\s*claim-check:\s*(.*?)-->", re.S)
+DRIFT = re.compile(r"/\*\s*drift\s*\*/")
 PINNED = re.compile(r"/\*\s*pinned:\s*(\d{4}-\d{2}-\d{2})\s*\*/")
 
 try:
@@ -137,6 +142,13 @@ def main() -> int:
             failures += 1
             continue
         if rows:
+            # A /* drift */ claim is a statistic of the data ("most E2 rows
+            # start at the surface") that a new cycle can change without the
+            # data being wrong. The sync gate (QUERY_PINNED_SKIP_OK=1) warns
+            # and publishes; the weekly docs check fails, so it is re-measured.
+            if DRIFT.search(sql) and os.environ.get("QUERY_PINNED_SKIP_OK") == "1":
+                print(f"warn  {path}: drift claim no longer holds (re-measure it): {sql}")
+                continue
             print(f"FAIL  {path}: claim check returned {rows[:3]}\n{sql}")
             failures += 1
             continue

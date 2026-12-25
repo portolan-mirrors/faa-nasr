@@ -19,7 +19,7 @@ not unique: two-letter NDB identifiers repeat across states (`HO` is Hot
 Springs, AR and Huron, SD).
 
 <!-- claim-check: SELECT nav_id, nav_type, country_code, city FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/navaids/navaids.parquet') GROUP BY ALL HAVING count(*) > 1 -->
-<!-- claim-check: SELECT 1 WHERE (SELECT count(*) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/navaids/navaids.parquet') WHERE nav_id = 'HO' AND nav_type = 'NDB') < 2 -->
+<!-- claim-check: SELECT 1 WHERE (SELECT count(*) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/navaids/navaids.parquet') WHERE nav_id = 'HO' AND nav_type = 'NDB') < 2 /* drift */ -->
 
 ## Recipes
 
@@ -56,5 +56,5 @@ WHERE nav_id = 'SAV' AND nav_type = 'VORTAC';
 
 <!-- claim-check: SELECT * FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/navaids/navaids.parquet') WHERE nav_type = 'NDB' AND (freq < 190 OR freq > 535) -->
 <!-- claim-check: SELECT * FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/navaids/navaids.parquet') WHERE nav_type IN ('VOR', 'VORTAC', 'VOR/DME', 'DME', 'VOT') AND (freq < 108 OR freq > 118) -->
-<!-- claim-check: SELECT 1 WHERE (SELECT nav_status FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/navaids/navaids.parquet') GROUP BY 1 ORDER BY count(*) DESC LIMIT 1) <> 'OPERATIONAL RESTRICTED' -->
-<!-- claim-check: SELECT 1 WHERE (SELECT count(*) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/navaids/navaids.parquet') WHERE country_code <> 'US') = 0 -->
+<!-- claim-check: SELECT 1 WHERE (SELECT nav_status FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/navaids/navaids.parquet') GROUP BY 1 ORDER BY count(*) DESC LIMIT 1) <> 'OPERATIONAL RESTRICTED' /* drift */ -->
+<!-- claim-check: SELECT 1 WHERE (SELECT count(*) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/navaids/navaids.parquet') WHERE country_code <> 'US') = 0 /* drift */ -->

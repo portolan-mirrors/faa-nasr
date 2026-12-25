@@ -55,7 +55,7 @@ collection) carry a few columns for maps; the GeoParquet has them all.
 
 <!-- claim-check: SELECT fix_id, count(*) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/fixes/fixes.parquet') GROUP BY 1 HAVING count(*) > 1 -->
 <!-- claim-check: SELECT nav_id, nav_type, country_code, city FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/navaids/navaids.parquet') GROUP BY ALL HAVING count(*) > 1 -->
-<!-- claim-check: SELECT 1 WHERE (SELECT count(*) FROM (SELECT nav_id, nav_type FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/navaids/navaids.parquet') GROUP BY ALL HAVING count(*) > 1)) = 0 -->
+<!-- claim-check: SELECT 1 WHERE (SELECT count(*) FROM (SELECT nav_id, nav_type FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/navaids/navaids.parquet') GROUP BY ALL HAVING count(*) > 1)) = 0 /* drift */ -->
 
 ## Quirks that produce silently wrong answers
 

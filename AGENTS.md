@@ -32,8 +32,10 @@ The `AGENTS.md` files under `catalog/` are hand-written. Every claim in them is 
 FAA's documents (the layout PDFs and README in the CSV zips, the AIM SIP IRD in `aixm5.0.zip`)
 or measured with the query beside it. `tests/test_queries.py` runs every SQL block and every
 `<!-- claim-check: ... -->` in `catalog/**/*.md`. A claim true of one cycle only carries
-`/* pinned: <cycle> */`; the weekly docs check fails on it after the next cycle, to be
-re-measured.
+`/* pinned: <cycle> */`, and a statistic a new cycle may change ("most E2 rows start at the
+surface") carries `/* drift */`. Neither blocks the sync from publishing a new cycle; the
+weekly docs check fails on them, to be re-measured. Structural claims (keys, code lists)
+carry no marker and stop the sync.
 
 Column descriptions live in `tools/columns.py`, with their sources. The build stops on a column
 that is not described there, and `tools/make_catalog.py` stops on a code the styles have no

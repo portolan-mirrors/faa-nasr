@@ -25,7 +25,7 @@ subtracted volumes have other limits than their airspace's base: more than
 eight in ten `SUBTR` rows differ from their `BASE` in floor or ceiling. Cutting the 2D shape out of the airspace at every altitude is wrong
 for those. Count airspaces with `count(DISTINCT airspace_id)`, not `count(*)`.
 
-<!-- claim-check: SELECT 1 WHERE (SELECT avg(CASE WHEN s.lower_limit IS DISTINCT FROM b.lower_limit OR s.upper_limit IS DISTINCT FROM b.upper_limit THEN 1 ELSE 0 END) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/special-use-airspace/special-use-airspace.parquet') s JOIN read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/special-use-airspace/special-use-airspace.parquet') b ON b.airspace_id = s.airspace_id AND b.operation = 'BASE' WHERE s.operation = 'SUBTR') <= 0.8 -->
+<!-- claim-check: SELECT 1 WHERE (SELECT avg(CASE WHEN s.lower_limit IS DISTINCT FROM b.lower_limit OR s.upper_limit IS DISTINCT FROM b.upper_limit THEN 1 ELSE 0 END) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/special-use-airspace/special-use-airspace.parquet') s JOIN read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/special-use-airspace/special-use-airspace.parquet') b ON b.airspace_id = s.airspace_id AND b.operation = 'BASE' WHERE s.operation = 'SUBTR') <= 0.8 /* drift */ -->
 
 ## Recipes
 
@@ -101,8 +101,8 @@ active right now is a NOTAM question this data cannot answer.
   says which, and the row takes that shape. R-4812's file also carries copies of
   R4810 and R4804A; each airspace is kept once, from its own file.
 
-<!-- claim-check: SELECT 1 WHERE (SELECT avg(CASE WHEN geometry_repaired THEN 1 ELSE 0 END) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/special-use-airspace/special-use-airspace.parquet')) NOT BETWEEN 0.04 AND 0.1 -->
-<!-- claim-check: SELECT * FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/special-use-airspace/special-use-airspace.parquet') WHERE horizontal_projection_from IS NOT NULL AND designator <> 'R4812' -->
+<!-- claim-check: SELECT 1 WHERE (SELECT avg(CASE WHEN geometry_repaired THEN 1 ELSE 0 END) FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/special-use-airspace/special-use-airspace.parquet')) NOT BETWEEN 0.04 AND 0.1 /* drift */ -->
+<!-- claim-check: SELECT * FROM read_parquet('https://data.source.coop/portolan-mirrors/faa-nasr/special-use-airspace/special-use-airspace.parquet') WHERE horizontal_projection_from IS NOT NULL AND designator <> 'R4812' /* drift */ -->
 
 ## What is not here
 
