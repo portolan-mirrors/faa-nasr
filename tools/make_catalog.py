@@ -356,10 +356,35 @@ def kept(old_assets: dict, key: str) -> dict:
     return {k: a[k] for k in ("file:size", "file:checksum")}
 
 
+def archive_text(label: str, key: str) -> dict:
+    """Title and description of an archived file, from its label: a cycle
+    date, optionally with r<time> (a file the FAA replaced in the cycle) or
+    b<time> (a rebuild from an unmoved source)."""
+    cycle, rest = label[:10], label[10:]
+    kind = " (GeoParquet)" if key == "data" else " (PMTiles)"
+    if rest.startswith("r"):
+        what = f"NASR cycle {cycle}, built from a source file the FAA later replaced"
+    elif rest.startswith("b"):
+        what = f"NASR cycle {cycle}, an earlier build that a rebuild replaced"
+    else:
+        what = f"NASR cycle {cycle}"
+    return {"title": f"Archived version: {what}{kind}",
+            "description": f"The file served until a sync replaced it (label `{label}`): a later "
+                           "cycle, a source file the FAA replaced, or a rebuild. Never "
+                           "overwritten."}
+
+
 def versions(old_assets: dict, archives: dict) -> dict:
-    """Earlier cycles: kept from the previous JSON, plus the ones tools/sync.py
-    archived in this run (archives[key] = (label, path)). Never removed."""
-    out = {k: a for k, a in old_assets.items() if k.startswith("version-")}
+    """Archived files: kept from the previous JSON (their title and
+    description regenerated from the label, everything else as recorded),
+    plus the ones tools/sync.py archived in this run (archives[key] =
+    (label, path)). Never removed."""
+    out = {}
+    for k, a in old_assets.items():
+        if k.startswith("version-"):
+            key = "pmtiles" if k.endswith("-pmtiles") else "data"
+            label = a["href"].split("/")[2]
+            out[k] = {**a, **archive_text(label, key)}
     media = {"data": "application/vnd.apache.parquet", "pmtiles": "application/vnd.pmtiles"}
     for key in ("data", "pmtiles"):
         if key not in archives:
@@ -372,10 +397,7 @@ def versions(old_assets: dict, archives: dict) -> dict:
             raise SystemExit(f"{key}: {name} already records a different file")
         out[name] = {
             "href": f"./versions/{label}/{path.name}", "type": media[key],
-            "title": f"Earlier version: NASR cycle {label}"
-                     + (" (GeoParquet)" if key == "data" else " (PMTiles)"),
-            "description": "The file served for an earlier cycle, before a sync replaced it. "
-                           "Never overwritten.",
+            **archive_text(label, key),
             # rashid PTL-AST-009 wants the visual role on every PMTiles asset.
             "roles": ["archive"] if key == "data" else ["archive", "visual"], **info}
     return dict(sorted(out.items()))
@@ -572,8 +594,10 @@ def collection_readme(cid: str, coll: dict, rep: dict, up: dict) -> str:
     src = r["source"]
     versions_list = sorted(k.removeprefix("version-") for k in coll["assets"]
                            if k.startswith("version-") and not k.endswith("-pmtiles"))
-    vtext = (", ".join(f"`{v}`" for v in versions_list) if versions_list
-             else "none yet; this is the first cycle mirrored")
+    cycle = coll["nasr:cycle"]
+    vtext = (", ".join(f"`{v}`" + (" (an earlier build of the current cycle)"
+                                    if v[:10] == cycle else "") for v in versions_list)
+             if versions_list else "none yet")
     return f"""# {coll['title']}
 
 {nav_line(url)}
@@ -587,7 +611,8 @@ NASR cycle **{up['cycle']}** (effective 0901 UTC that day, for 28 days), **{r['r
 
 {dists}
 
-Earlier cycles stay in the bucket as `version-<cycle>` assets in `collection.json`: {vtext}.
+Files a sync replaced (from earlier cycles, or earlier builds of a cycle) stay in the bucket as
+`version-<label>` assets in `collection.json`: {vtext}.
 
 ## Quickstart
 

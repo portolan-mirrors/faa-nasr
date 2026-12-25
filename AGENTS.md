@@ -100,7 +100,8 @@ The sync builds into `<work>/sync/publish`, not `<work>/publish`, so a plain
 - Each collection holds one GeoParquet file, so the spec requires a collection-level `data`
   asset and no items (PORTO-CORE-017); none has an `items.parquet`. `tests/test_layout.py`
   fails if a collection with item links lacks one.
-- One cycle is current. Earlier cycles stay as `version-<label>` archive assets and
+- One cycle is current. Files a sync replaced (earlier cycles, or earlier builds of a cycle)
+  stay as `version-<label>` archive assets and
   `source-<label>` archived source zips; nothing archived is overwritten or removed.
 - `class-airspace` keeps NAD83 (EPSG:4269) from the shapefile. `gpio check all` reports
   "coordinates outside valid range for CRS" on it because EPSG:4269's area of use stops short of

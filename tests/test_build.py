@@ -50,6 +50,17 @@ with tempfile.TemporaryDirectory() as tmp:
            f"archived PMTiles roles {v}")
     expect(v["version-2026-12-24-pmtiles"]["href"] == "./versions/2026-12-24/x.pmtiles",
            "archive href")
+    # A recorded archive keeps its file fields; its text follows the label.
+    rec = {"version-2026-12-24b20261225T1521Z": {
+        "href": "./versions/2026-12-24b20261225T1521Z/x.parquet", "title": "old",
+        "description": "old", "roles": ["archive"], "file:size": 1, "file:checksum": "1220aa"}}
+    k = make_catalog.versions(rec, {})["version-2026-12-24b20261225T1521Z"]
+    expect(k["file:checksum"] == "1220aa" and "rebuild replaced" in k["title"]
+           and "cycle 2026-12-24," in k["title"], f"recorded archive {k}")
+    expect("replaced" in make_catalog.archive_text("2026-12-24r20270102T0645Z", "data")["title"],
+           "a replaced-source label is described as such")
+    expect(make_catalog.archive_text("2026-12-24", "pmtiles")["title"]
+           == "Archived version: NASR cycle 2026-12-24 (PMTiles)", "a cycle label")
 
 try:
     import saa  # noqa: E402

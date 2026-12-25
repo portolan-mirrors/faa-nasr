@@ -302,6 +302,17 @@ def inner_files(outer: Path) -> list[tuple[str, bytes]]:
                 return [(Path(n).name, z3.read(n)) for n in names]
 
 
+# Mixed into the row hash with GDAL's version, since the hash reads the GML and
+# not the vertices: bump it whenever the shapes the conversion makes change
+# (arc stroking, ring closing, the HORZ_PROJECTION union, the repair in
+# tools/build_data.py), so a forced rebuild publishes the new shapes.
+GEOMETRY_CONVERTER = "1"
+
+
+def converter_tag() -> str:
+    return f"saa-geometry {GEOMETRY_CONVERTER}, GDAL {gdal.__version__}"
+
+
 # The volume properties whose INCLUSIVE/EXCLUSIVE annotation has a column; an
 # annotation on any other stops the build rather than being dropped.
 VOLUME_NOTES = {"upperLimit", "lowerLimit", "minimumLimit", "maximumLimit"}

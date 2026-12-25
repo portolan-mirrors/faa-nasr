@@ -75,7 +75,8 @@ collection) carry a few columns for maps; the GeoParquet has them all.
   with its own vertical limits. Counting or mapping rows without reading
   `operation` counts the holes as airspace.
 - **One cycle.** A new cycle replaces every file within a day of taking effect;
-  (the sync runs daily); earlier cycles are `version-<cycle>` assets in each `collection.json`. Record
+  (the sync runs daily); files a sync replaced are `version-<label>` assets in each `collection.json`, a
+  label being a cycle date, with a suffix for a rebuild within the cycle. Record
   `nasr:cycle` with any result you keep.
 
 ## Structure

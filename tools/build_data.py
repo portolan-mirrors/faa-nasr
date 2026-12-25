@@ -396,11 +396,12 @@ def build_sua(con, src: Path, d: Path) -> dict:
                                  "upper_limit_uom": "upper_limit_uom",
                                  "lower_limit_reference": "lower_limit_reference",
                                  "status_activation": "array_to_string(status_activation, '/')"})
-    rep["row_hash"] = con.execute("""
+    tag = saa.converter_tag()
+    rep["row_hash"] = con.execute(f"""
         SELECT sum(hash(t)::HUGEINT)::VARCHAR || ':' || count(*) FROM (
-          SELECT s.* EXCLUDE (geometry, eff_date), h._shape_source
+          SELECT s.* EXCLUDE (geometry, eff_date), h._shape_source, {lit(tag)} AS converter
           FROM sua s JOIN sua_shape h USING (airspace_id, component_index)) t""").fetchone()[0]
-    rep["row_hash_geometry"] = "sha256 of each volume's GML, not its vertices"
+    rep["row_hash_geometry"] = f"sha256 of each volume's GML, not its vertices; {tag}"
     rep["source_files"] = n_files
     rep["airspaces_in_two_files"] = deduped
     rep["airspaces"] = con.execute("SELECT count(DISTINCT airspace_id) FROM sua").fetchone()[0]

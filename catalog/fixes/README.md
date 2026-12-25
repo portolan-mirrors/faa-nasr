@@ -22,7 +22,8 @@ Rows by `fix_use_code`, measured at build time:
 | `VFR` | 680 |
 | `RADAR` | 53 |
 
-Earlier cycles stay in the bucket as `version-<cycle>` assets in `collection.json`: none yet; this is the first cycle mirrored.
+Files a sync replaced (from earlier cycles, or earlier builds of a cycle) stay in the bucket as
+`version-<label>` assets in `collection.json`: none yet.
 
 ## Quickstart
 

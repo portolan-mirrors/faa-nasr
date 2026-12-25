@@ -30,7 +30,8 @@ Rows by `operation`, measured at build time:
 | `SUBTR` | 233 |
 | `UNION` | 62 |
 
-Earlier cycles stay in the bucket as `version-<cycle>` assets in `collection.json`: `2026-12-24`.
+Files a sync replaced (from earlier cycles, or earlier builds of a cycle) stay in the bucket as
+`version-<label>` assets in `collection.json`: `2026-12-24` (an earlier build of the current cycle).
 
 ## Quickstart
 
