@@ -15,6 +15,7 @@ themselves; the build repairs them and flags the row (`geometry_repaired`).
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import zipfile
 from io import BytesIO
@@ -119,10 +120,16 @@ def notes(el) -> dict[str, str]:
     return out
 
 
-def surface_geometry(vol) -> ogr.Geometry | None:
+def surface_geometry(vol) -> tuple[ogr.Geometry | None, str | None]:
+    """The volume's horizontal projection, and the sha256 of its canonical GML.
+
+    GDAL turns arcs into vertices whose last bits differ between machines
+    (about 2e-10 degrees, measured between a local build and a GitHub runner),
+    so the change detection hashes the GML the shape came from, not the
+    vertices."""
     hp = kid(vol, "horizontalProjection")
     if hp is None:
-        return None
+        return None, None
     surfaces = [c for c in hp if isinstance(c.tag, str)]
     if len(surfaces) != 1:
         raise SystemExit(f"a horizontalProjection holds {len(surfaces)} elements")
@@ -131,7 +138,8 @@ def surface_geometry(vol) -> ogr.Geometry | None:
     if g is None:
         raise SystemExit("GDAL could not read a horizontalProjection")
     g.FlattenTo2D()
-    return g
+    source = hashlib.sha256(etree.tostring(surfaces[0], method="c14n")).hexdigest()
+    return g, source
 
 
 def closed_copy(g) -> tuple[bool, ogr.Geometry]:
@@ -151,6 +159,7 @@ def read_message(name: str, data: bytes) -> list[dict]:
         usages.setdefault(href, []).append(u)
     rows = []
     geoms: dict[str, list] = {}   # gml:id -> the airspace's own projections
+    sources: dict[str, list] = {}  # gml:id -> the sha256 of each projection's GML
     designators: dict[str, str] = {}
     for air in descendants(root, "Airspace"):
         if local(air.getparent()) != "hasMember":
@@ -202,11 +211,12 @@ def read_message(name: str, data: bytes) -> list[dict]:
                 raise SystemExit(f"{name}: annotations on {sorted(stray)} of a volume; "
                                  "add columns for them in tools/saa.py and tools/columns.py")
             contrib = kid(vol, "contributorAirspace")
-            geom = surface_geometry(vol)
+            geom, shape_source = surface_geometry(vol)
             closed = None
             if geom is not None:
                 closed, geom = closed_copy(geom)
                 geoms.setdefault(gml_id, []).append(geom)
+                sources.setdefault(gml_id, []).append(shape_source)
             rows.append({
                 "_gml_id": gml_id,
                 "source_file": name,
@@ -246,6 +256,7 @@ def read_message(name: str, data: bytes) -> list[dict]:
                 "daylight_savings": "/".join(sorted(set(daylight))) or None,
                 "usage": json.dumps(layer_usages, sort_keys=True) if layer_usages else None,
                 "wkb": geom.ExportToIsoWkb() if geom is not None else None,
+                "_shape_source": shape_source,
                 "rings_closed": closed,
             })
         designators[gml_id] = text(ts, "designator")
@@ -265,6 +276,7 @@ def read_message(name: str, data: bytes) -> list[dict]:
         for g in geoms[target][1:]:
             union = union.Union(g)
         r["wkb"] = union.ExportToIsoWkb()
+        r["_shape_source"] = "union:" + ",".join(sources[target])
         r["rings_closed"] = True  # built from rings closed above
         r["horizontal_projection_from"] = designators[target]
     return rows
@@ -295,8 +307,9 @@ def inner_files(outer: Path) -> list[tuple[str, bytes]]:
 VOLUME_NOTES = {"upperLimit", "lowerLimit", "minimumLimit", "maximumLimit"}
 
 # The fields a copy of an airspace in another airspace's file may lack.
+# _shape_source too: a copy's GML carries other gml:ids; its shape (wkb) is compared.
 IGNORED_IN_COPY = {"source_file", "activity", "status_activation", "traffic_allowed",
-                   "working_hours", "daylight_savings", "usage"}
+                   "working_hours", "daylight_savings", "usage", "_shape_source"}
 
 
 def read_all(outer: Path) -> tuple[list[dict], int, list[str]]:

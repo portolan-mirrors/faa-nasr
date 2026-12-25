@@ -370,8 +370,12 @@ def build_sua(con, src: Path, d: Path) -> dict:
             fields.append((k, pa.string()))
     tbl = pa.Table.from_pylist(rows, schema=pa.schema(fields))
     con.register("sua_rows", tbl)
+    # The shape's GML hash stands in for the vertices in the row hash (see
+    # saa.surface_geometry); it is not published.
+    con.execute("""CREATE OR REPLACE TABLE sua_shape AS
+        SELECT airspace_id, component_index, _shape_source FROM sua_rows""")
     con.execute("""CREATE OR REPLACE TABLE sua AS
-        SELECT * EXCLUDE (wkb, rings_closed, valid_from, usage),
+        SELECT * EXCLUDE (wkb, rings_closed, valid_from, usage, _shape_source),
                CAST(valid_from AS TIMESTAMPTZ) AS valid_from,
                CAST(usage AS JSON) AS usage,
                ST_GeomFromWKB(wkb) AS g0, rings_closed FROM sua_rows""")
@@ -392,6 +396,11 @@ def build_sua(con, src: Path, d: Path) -> dict:
                                  "upper_limit_uom": "upper_limit_uom",
                                  "lower_limit_reference": "lower_limit_reference",
                                  "status_activation": "array_to_string(status_activation, '/')"})
+    rep["row_hash"] = con.execute("""
+        SELECT sum(hash(t)::HUGEINT)::VARCHAR || ':' || count(*) FROM (
+          SELECT s.* EXCLUDE (geometry, eff_date), h._shape_source
+          FROM sua s JOIN sua_shape h USING (airspace_id, component_index)) t""").fetchone()[0]
+    rep["row_hash_geometry"] = "sha256 of each volume's GML, not its vertices"
     rep["source_files"] = n_files
     rep["airspaces_in_two_files"] = deduped
     rep["airspaces"] = con.execute("SELECT count(DISTINCT airspace_id) FROM sua").fetchone()[0]
