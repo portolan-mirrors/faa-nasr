@@ -31,7 +31,7 @@ Rows by `operation`, measured at build time:
 | `UNION` | 62 |
 
 Files a sync replaced (from earlier cycles, or earlier builds of a cycle) stay in the bucket as
-`version-<label>` assets in `collection.json`: `2026-12-24` (an earlier build of the current cycle).
+`version-<label>` assets in `collection.json`: `2026-12-24` (an earlier build of this cycle).
 
 ## Quickstart
 

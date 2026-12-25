@@ -55,12 +55,17 @@ with tempfile.TemporaryDirectory() as tmp:
         "href": "./versions/2026-12-24b20261225T1521Z/x.parquet", "title": "old",
         "description": "old", "roles": ["archive"], "file:size": 1, "file:checksum": "1220aa"}}
     k = make_catalog.versions(rec, {})["version-2026-12-24b20261225T1521Z"]
-    expect(k["file:checksum"] == "1220aa" and "rebuild replaced" in k["title"]
-           and "cycle 2026-12-24," in k["title"], f"recorded archive {k}")
-    expect("replaced" in make_catalog.archive_text("2026-12-24r20270102T0645Z", "data")["title"],
-           "a replaced-source label is described as such")
+    expect(k["file:checksum"] == "1220aa" and k["href"].endswith("/x.parquet")
+           and k["title"] == "Archived version: NASR cycle 2026-12-24, rebuilt "
+                             "20261225T1521Z from the same source (GeoParquet)",
+           f"recorded archive {k}")
+    t = make_catalog.archive_text("2026-12-24r20270102T0645Z", "data")["title"]
+    expect("built from the file the FAA replaced within the cycle (Last-Modified "
+           "20270102T0645Z)" in t and "rebuilt" not in t, f"an r label: {t}")
+    t = make_catalog.archive_text("2026-12-24r20270102T0645Zb20270103T1000Z", "data")["title"]
+    expect("FAA replaced" in t and "rebuilt 20270103T1000Z" in t, f"an r...b label: {t}")
     expect(make_catalog.archive_text("2026-12-24", "pmtiles")["title"]
-           == "Archived version: NASR cycle 2026-12-24 (PMTiles)", "a cycle label")
+           == "Archived version: NASR cycle 2026-12-24, first build (PMTiles)", "a cycle label")
 
 try:
     import saa  # noqa: E402

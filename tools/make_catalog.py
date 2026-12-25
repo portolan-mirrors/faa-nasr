@@ -25,6 +25,7 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -357,20 +358,28 @@ def kept(old_assets: dict, key: str) -> dict:
 
 
 def archive_text(label: str, key: str) -> dict:
-    """Title and description of an archived file, from its label: a cycle
-    date, optionally with r<time> (a file the FAA replaced in the cycle) or
-    b<time> (a rebuild from an unmoved source)."""
-    cycle, rest = label[:10], label[10:]
+    """Title and description of an archived file. The label says how the file
+    was made (tools/sync.py): a cycle date alone is that cycle's first build;
+    r<time> means built from the file the FAA put in its place within the
+    cycle (Last-Modified <time>); b<time> means rebuilt at <time> from the
+    source already served. Why the file was later replaced is not in the
+    label, so the description lists the possible reasons."""
+    m = re.fullmatch(r"(\d{4}-\d{2}-\d{2})(?:r(\d{8}T\d{4}Z))?(?:b(\d{8}T\d{4}Z))?", label)
+    if not m:
+        raise SystemExit(f"archive label {label!r} is not <cycle>[r<time>][b<time>]")
+    cycle, replaced, rebuilt = m.groups()
+    parts = [f"NASR cycle {cycle}"]
+    if replaced:
+        parts.append(f"built from the file the FAA replaced within the cycle "
+                     f"(Last-Modified {replaced})")
+    if rebuilt:
+        parts.append(f"rebuilt {rebuilt} from the same source")
+    if not replaced and not rebuilt:
+        parts.append("first build")
     kind = " (GeoParquet)" if key == "data" else " (PMTiles)"
-    if rest.startswith("r"):
-        what = f"NASR cycle {cycle}, built from a source file the FAA later replaced"
-    elif rest.startswith("b"):
-        what = f"NASR cycle {cycle}, an earlier build that a rebuild replaced"
-    else:
-        what = f"NASR cycle {cycle}"
-    return {"title": f"Archived version: {what}{kind}",
-            "description": f"The file served until a sync replaced it (label `{label}`): a later "
-                           "cycle, a source file the FAA replaced, or a rebuild. Never "
+    return {"title": f"Archived version: {', '.join(parts)}{kind}",
+            "description": f"The file served until a sync replaced it (label `{label}`), "
+                           "by a later cycle, a file the FAA replaced, or a rebuild. Never "
                            "overwritten."}
 
 
@@ -595,7 +604,7 @@ def collection_readme(cid: str, coll: dict, rep: dict, up: dict) -> str:
     versions_list = sorted(k.removeprefix("version-") for k in coll["assets"]
                            if k.startswith("version-") and not k.endswith("-pmtiles"))
     cycle = coll["nasr:cycle"]
-    vtext = (", ".join(f"`{v}`" + (" (an earlier build of the current cycle)"
+    vtext = (", ".join(f"`{v}`" + (" (an earlier build of this cycle)"
                                     if v[:10] == cycle else "") for v in versions_list)
              if versions_list else "none yet")
     return f"""# {coll['title']}
